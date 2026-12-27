@@ -1,0 +1,11 @@
+{
+  "name": "toefl-reading-practice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static practice site for the Reading section of the TOEFL iBT",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.js"
+  }
+}

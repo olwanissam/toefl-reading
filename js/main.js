@@ -1,0 +1,72 @@
+// Hash router. Each view is a function (params) => ({ title, el, dispose?, focus? }).
+import { h, link } from './lib/dom.js';
+import { load, save } from './lib/store.js';
+import { homeView } from './views/home.js';
+import { timedView, timedIsRunning } from './views/timed.js';
+import { practiceView, practiceRunView } from './views/practice.js';
+import { resultsView } from './views/results.js';
+import { historyView } from './views/history.js';
+import { guideView, guidesView, tipsView } from './views/guides.js';
+import { spellingView } from './views/spelling.js';
+
+const ROUTES = [
+  [/^\/$/, homeView],
+  [/^\/test$/, timedView],
+  [/^\/practice$/, practiceView],
+  [/^\/practice\/run$/, practiceRunView],
+  [/^\/results\/(\w+)$/, resultsView],
+  [/^\/history$/, historyView],
+  [/^\/guides$/, guidesView],
+  [/^\/guides\/([\w-]+)$/, guideView],
+  [/^\/tips$/, tipsView],
+  [/^\/spelling$/, spellingView],
+];
+const NAV = [['/test', 'Timed test'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'History']];
+const SIZES = [100, 112.5, 125, 143.75, 162.5];
+
+const main = document.getElementById('main');
+let current = null;
+
+function setSize(step) {
+  const index = Math.max(0, Math.min(SIZES.length - 1, step));
+  document.documentElement.style.fontSize = `${SIZES[index]}%`;
+  save('text-size', index);
+}
+
+function renderHeader(path) {
+  const size = (delta, label, text) => h('button', {
+    class: 'size', type: 'button', 'aria-label': label, title: label,
+    onclick: () => setSize(load('text-size', 1) + delta),
+  }, text);
+  document.getElementById('site-header').replaceChildren(
+    link('#/', 'Reading Practice', 'brand'),
+    h('nav', { 'aria-label': 'Main' }, NAV.map(([to, text]) =>
+      h('a', { href: `#${to}`, 'aria-current': path.startsWith(to) ? 'page' : null }, text))),
+    h('div', { class: 'sizes', role: 'group', 'aria-label': 'Text size' },
+      size(-1, 'Smaller text', 'A−'), size(1, 'Larger text', 'A+')),
+  );
+}
+
+function render() {
+  const path = location.hash.slice(1) || '/';
+  if (!path.startsWith('/')) return; // an in-page link such as #main
+  // The section cannot be left while the clock is running, as in the real test.
+  if (path !== '/test' && timedIsRunning()) {
+    location.replace('#/test');
+    return;
+  }
+  const [pattern, view] = ROUTES.find(([p]) => p.test(path)) ?? ROUTES[0];
+  current?.dispose?.();
+  current = view(...(path.match(pattern)?.slice(1) ?? []));
+  document.title = `${current.title} · Reading Practice`;
+  document.body.classList.toggle('exam', Boolean(current.exam));
+  renderHeader(path);
+  main.replaceChildren(current.el);
+  window.scrollTo(0, 0);
+  if (current.focus) current.focus();
+  else main.focus({ preventScroll: true });
+}
+
+setSize(load('text-size', 1));
+window.addEventListener('hashchange', render);
+render();
