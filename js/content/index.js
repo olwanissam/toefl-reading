@@ -1,11 +1,13 @@
 import test1 from './test1.js';
 import test2 from './test2.js';
+import test3 from './test3.js';
+import test4 from './test4.js';
 import { practiceAcademic, practiceDaily, practiceWords } from './practice.js';
 import { fungi, messinian, relays } from './long1.js';
 import { cold, prints } from './long2.js';
 import { buildGaps } from '../lib/gaps.js';
 
-export const FORMS = [test1, test2];
+export const FORMS = [test1, test2, test3, test4];
 
 export const PRACTICE = {
   words: practiceWords,

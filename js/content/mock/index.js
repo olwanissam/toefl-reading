@@ -1,7 +1,9 @@
 import test1 from './test1.js';
 import test2 from './test2.js';
+import test3 from './test3.js';
+import test4 from './test4.js';
 
-export const MOCKS = [test1, test2];
+export const MOCKS = [test1, test2, test3, test4];
 export const findMock = (id) => MOCKS.find((m) => m.id === id);
 
 const listeningTasks = MOCKS.flatMap(({ listening: l }) => [...l.router, ...l.upper, ...l.lower]);
