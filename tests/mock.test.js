@@ -217,3 +217,14 @@ test('the examiner’s answer is checked before it counts', () => {
   assert.throws(() => readReview(answer(good, 'max_tokens'), ''));
   assert.throws(() => readReview(answer(good, 'refusal'), ''));
 });
+
+test('every section and every task has a complete guide', async () => {
+  const { GUIDES, guideFor } = await import('../js/content/guides.js');
+  assert.equal(new Set(GUIDES.map((g) => g.id)).size, GUIDES.length);
+  for (const id of ['reading', 'listening', 'writing', 'speaking', 'words', 'daily', 'academic', 'respond', 'conversation', 'announcement', 'talk', 'build', 'email', 'discussion', 'repeat', 'interview']) assert.ok(guideFor(id), id);
+  for (const g of GUIDES) {
+    assert.ok(g.section && g.group && g.title && g.summary && g.time && g.purpose && g.steps.length >= 3 && g.traps.length >= 3, g.id);
+    assert.ok(g.example || g.samples || g.group === 'Overview', g.id);
+    if (g.example?.options) assert.ok(g.example.options.includes(g.example.answer), g.id);
+  }
+});

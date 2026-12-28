@@ -1,5 +1,5 @@
 // The full mock: Reading, Listening, Writing and Speaking in the order of the real test.
-import { ask, clock, h } from '../lib/dom.js';
+import { ask, clock, h, link } from '../lib/dom.js';
 import { findRecord, load, remove, save } from '../lib/store.js';
 import { SOURCES, WARNINGS_MS } from '../lib/format.js';
 import { FORMS } from '../content/index.js';
@@ -109,7 +109,7 @@ function introView() {
     h('h2', {}, 'What you will get'),
     h('div', { class: 'scroll-x' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Section', 'Questions', 'Time', 'Tasks'].map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, SECTIONS.map((s) => h('tr', {}, h('th', { scope: 'row' }, SECTION_NAMES[s]), h('td', {}, CONTENTS[s][0]), h('td', {}, MINUTES[s]), h('td', {}, CONTENTS[s][1])))))),
+      h('tbody', {}, SECTIONS.map((s) => h('tr', {}, h('th', { scope: 'row' }, link(`#/guides/${s}`, SECTION_NAMES[s])), h('td', {}, CONTENTS[s][0]), h('td', {}, MINUTES[s]), h('td', {}, CONTENTS[s][1])))))),
     h('ul', {},
       h('li', {}, 'A running section cannot be paused, and its clock keeps going if you close the page. You can rest on the directions page between sections, but the real test has no scheduled break.'),
       h('li', {}, 'Recordings play once. In Listening you cannot return to a question.'),

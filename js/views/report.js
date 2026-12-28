@@ -129,31 +129,31 @@ export function reportView(id) {
 
   function taskShares() {
     const rows = [];
-    const add = (name, points, max, target) => rows.push({ name, points, max, target });
+    const add = (name, points, max, target, guide) => rows.push({ name, points, max, target, guide });
     const { reading, listening, writing, speaking } = record.done;
     if (reading) {
       const marks = markTasks(reading.taskIds, reading.responses);
       const words = marks.filter((m) => m.item.kind === 'gap');
       const rest = marks.filter((m) => m.item.kind !== 'gap');
-      add('Complete the Words', words.filter((m) => m.correct).length, words.length, 'reading');
-      add('Reading questions', rest.filter((m) => m.correct).length, rest.length, 'reading');
+      add('Complete the Words', words.filter((m) => m.correct).length, words.length, 'reading', 'words');
+      add('Reading questions', rest.filter((m) => m.correct).length, rest.length, 'reading', 'reading');
     }
     if (listening) {
       const marks = listeningMarks(listening.taskIds, listening.responses);
       for (const [task, name] of Object.entries(LISTENING_NAMES)) {
         const own = marks.filter((m) => m.task.task === task);
-        add(name, own.filter((m) => m.correct).length, own.length, 'listening');
+        add(name, own.filter((m) => m.correct).length, own.length, 'listening', task);
       }
     }
     if (writing) {
-      add('Build a Sentence', mock.writing.sentences.filter((s, i) => sentenceCorrect(s, writing.build[i])).length, 10, 'writing');
-      if (record.reviews.email) add('Write an Email', record.reviews.email.score, 5, 'writing');
-      if (record.reviews.discussion) add('Write for an Academic Discussion', record.reviews.discussion.score, 5, 'writing');
+      add('Build a Sentence', mock.writing.sentences.filter((s, i) => sentenceCorrect(s, writing.build[i])).length, 10, 'writing', 'build');
+      if (record.reviews.email) add('Write an Email', record.reviews.email.score, 5, 'writing', 'email');
+      if (record.reviews.discussion) add('Write for an Academic Discussion', record.reviews.discussion.score, 5, 'writing', 'discussion');
     }
     if (speaking && !speaking.skipped && !unheard(record).length && spokenKeys(record).length) {
-      add('Listen and Repeat', mock.speaking.repeat.sentences.reduce((sum, [text], i) => sum + scoreRepeat(text, speaking.clips[`repeat${i + 1}`]?.transcript ?? '').score, 0), 35, 'speaking');
+      add('Listen and Repeat', mock.speaking.repeat.sentences.reduce((sum, [text], i) => sum + scoreRepeat(text, speaking.clips[`repeat${i + 1}`]?.transcript ?? '').score, 0), 35, 'speaking', 'repeat');
       const marks = EXAMINED.speaking.map((k) => record.reviews[k]?.score);
-      if (!marks.includes(undefined)) add('Take an Interview', marks.reduce((a, b) => a + b, 0), 20, 'speaking');
+      if (!marks.includes(undefined)) add('Take an Interview', marks.reduce((a, b) => a + b, 0), 20, 'speaking', 'interview');
     }
     return rows.sort((a, b) => a.points / a.max - b.points / b.max);
   }
@@ -175,7 +175,7 @@ export function reportView(id) {
           h('td', {}, record.done[s.section]?.timeUsed ? clock(record.done[s.section].timeUsed, Math.round) : '–')))))),
       h('h2', {}, 'By task, weakest first'),
       h('ul', { class: 'skills' }, rows.map((r, i) => h('li', { class: i === 0 && r.points < r.max ? 'weak' : '' },
-        h('span', { class: 'skill-name' }, h('button', { type: 'button', class: 'text-button', onclick: () => goTo(r.target) }, r.name), i === 0 && r.points < r.max && h('span', { class: 'badge warn' }, 'Focus here')),
+        h('span', { class: 'skill-name' }, h('button', { type: 'button', class: 'text-button', onclick: () => goTo(r.target) }, r.name), i === 0 && r.points < r.max && [h('span', { class: 'badge warn' }, 'Focus here'), ' ', link(`#/guides/${r.guide}`, 'Read the guide')]),
         h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: `width:${percent(r.points, r.max)}%` })),
         h('span', { class: 'share' }, `${r.points} of ${r.max}`)))),
       h('details', {}, h('summary', {}, 'How the scores are estimated'),

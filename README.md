@@ -57,7 +57,7 @@ histories, and so do a laptop and a phone.
 | Timed Reading tests | 2 full sections, 50 questions and 30 minutes each, with a harder and an easier module 2. They are also the Reading sections of the mocks |
 | Untimed practice | 8 Complete the Words paragraphs, 3 daily life texts, 2 academic passages, 5 extended passages of 600 to 800 words |
 | Spelling notebook | The words you miss, plus 42 academic words that are often misspelled |
-| Guides and tips | 3 task types, 8 question types, time management, reading speed, vocabulary |
+| Guides and tips | An overview of each section, a guide for each of the 12 tasks and 8 Reading question types, sample answers at two levels, time management, reading speed, vocabulary |
 | Results | Raw score, estimated scores, time, full review, history, weakest question type |
 
 ## The examiner

@@ -1,5 +1,7 @@
 // One guide per question type. Times are our own suggestions; ETS sets a limit only per module.
-export const GUIDES = [
+import { SECTION_GUIDES } from './section-guides.js';
+
+const READING_GUIDES = [
   {
     id: 'words', group: 'Task types', title: 'Complete the Words', time: 'About 3 minutes for a paragraph of 10 words',
     summary: 'A short academic paragraph in which 10 words have lost their second half.',
@@ -268,6 +270,9 @@ export const GUIDES = [
     },
   },
 ];
+
+const of = (section) => SECTION_GUIDES.filter((g) => g.section === section);
+export const GUIDES = [...of('Reading'), ...READING_GUIDES.map((g) => ({ section: 'Reading', ...g })), ...of('Listening'), ...of('Writing'), ...of('Speaking')];
 
 export const guideFor = (id) => GUIDES.find((g) => g.id === id);
 
