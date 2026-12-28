@@ -7,6 +7,7 @@ import { markTasks } from '../lib/scoring.js';
 import { recordMisses } from '../lib/spelling.js';
 import { FORMS, partsOf } from '../content/index.js';
 import { createPlayer } from './player.js';
+import { belongsToMock } from './mock.js';
 
 const KEY = 'timed';
 
@@ -109,7 +110,7 @@ function runView(session) {
     clearInterval(timer);
     // If another tab already filed this test, addToHistory ignores the second copy.
     const record = fileResult(session);
-    location.replace(`#/results/${record.id}`);
+    location.replace(belongsToMock(record.id) ? '#/mock' : `#/results/${record.id}`);
   }
 
   async function endEarly() {
@@ -118,8 +119,8 @@ function runView(session) {
     const phase = session.phase;
     const yes = await ask(host, {
       title: first ? 'Finish module 1?' : 'Finish the test?',
-      text: `${open ? `You have ${open} unanswered. ` : ''}${first ? 'You cannot return to module 1 afterward.' : 'Your answers will be marked now.'}`,
-      yes: first ? 'Finish module 1' : 'Finish and see results',
+      text: `${open ? `You have ${open} unanswered. ` : ''}${first ? 'You cannot return to module 1 afterward.' : belongsToMock(session.id) ? 'You cannot return to Reading afterward.' : 'Your answers will be marked now.'}`,
+      yes: first ? 'Finish module 1' : belongsToMock(session.id) ? 'Finish Reading' : 'Finish and see results',
     });
     if (yes && session.phase === phase) {
       commit(() => endModule(session, Date.now()));
@@ -134,7 +135,7 @@ function runView(session) {
     if (!yes || finished) return;
     finished = true;
     remove(KEY);
-    location.hash = '#/';
+    location.hash = belongsToMock(session.id) ? '#/mock' : '#/';
   }
 
   function moduleScreen() {

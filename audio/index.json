@@ -1,0 +1,422 @@
+{
+ "audio/check.mp3": {
+  "key": "02d9a8bce444f90a",
+  "seconds": 4.2
+ },
+ "audio/l1l1.mp3": {
+  "key": "c000e64334e20b65",
+  "seconds": 2.5
+ },
+ "audio/l1l10.mp3": {
+  "key": "e824cfc6f43e2b26",
+  "seconds": 29.4
+ },
+ "audio/l1l11.mp3": {
+  "key": "29ea07ff655f9045",
+  "seconds": 22.8
+ },
+ "audio/l1l12.mp3": {
+  "key": "be0f05a3416a9395",
+  "seconds": 26.1
+ },
+ "audio/l1l2.mp3": {
+  "key": "902b92f17ce25ccd",
+  "seconds": 2.1
+ },
+ "audio/l1l3.mp3": {
+  "key": "3eb327df14b3019e",
+  "seconds": 3.3
+ },
+ "audio/l1l4.mp3": {
+  "key": "a6055c28baf4abfd",
+  "seconds": 3.2
+ },
+ "audio/l1l5.mp3": {
+  "key": "2ebf5bf858aae955",
+  "seconds": 2.9
+ },
+ "audio/l1l6.mp3": {
+  "key": "9837d570c503ea11",
+  "seconds": 4.0
+ },
+ "audio/l1l7.mp3": {
+  "key": "4e614d5ffce2b7f4",
+  "seconds": 2.0
+ },
+ "audio/l1l8.mp3": {
+  "key": "48ffb6b8ad6bee66",
+  "seconds": 2.3
+ },
+ "audio/l1l9.mp3": {
+  "key": "c47e355bd81eba19",
+  "seconds": 22.8
+ },
+ "audio/l1r1.mp3": {
+  "key": "5dd96bef639e937f",
+  "seconds": 3.4
+ },
+ "audio/l1r10.mp3": {
+  "key": "0b95b773dd7fdebe",
+  "seconds": 3.5
+ },
+ "audio/l1r11.mp3": {
+  "key": "87e76d45975504bb",
+  "seconds": 3.4
+ },
+ "audio/l1r12.mp3": {
+  "key": "0dc8a6289a105c30",
+  "seconds": 44.8
+ },
+ "audio/l1r13.mp3": {
+  "key": "e373aef0d3c969bc",
+  "seconds": 44.2
+ },
+ "audio/l1r14.mp3": {
+  "key": "d3b34618b23705eb",
+  "seconds": 41.4
+ },
+ "audio/l1r15.mp3": {
+  "key": "a7b33f85297270bb",
+  "seconds": 30.4
+ },
+ "audio/l1r16.mp3": {
+  "key": "b50f27db6dbdef50",
+  "seconds": 41.8
+ },
+ "audio/l1r17.mp3": {
+  "key": "9ad1b7e46cabca15",
+  "seconds": 35.2
+ },
+ "audio/l1r18.mp3": {
+  "key": "1962a30e23e2859f",
+  "seconds": 84.3
+ },
+ "audio/l1r19.mp3": {
+  "key": "48582c31dca253db",
+  "seconds": 84.7
+ },
+ "audio/l1r2.mp3": {
+  "key": "3821e195651d8809",
+  "seconds": 2.9
+ },
+ "audio/l1r3.mp3": {
+  "key": "1fc3f78444cc610e",
+  "seconds": 3.5
+ },
+ "audio/l1r4.mp3": {
+  "key": "eb939183afc80a3a",
+  "seconds": 3.4
+ },
+ "audio/l1r5.mp3": {
+  "key": "17044100ed707ddc",
+  "seconds": 3.4
+ },
+ "audio/l1r6.mp3": {
+  "key": "e30ed1487d44d578",
+  "seconds": 4.5
+ },
+ "audio/l1r7.mp3": {
+  "key": "c562220ebc97da91",
+  "seconds": 4.4
+ },
+ "audio/l1r8.mp3": {
+  "key": "d5c2321782f7b6c9",
+  "seconds": 2.9
+ },
+ "audio/l1r9.mp3": {
+  "key": "476f2e906f425ecf",
+  "seconds": 2.9
+ },
+ "audio/l1u1.mp3": {
+  "key": "27d503b87ecd80e3",
+  "seconds": 3.0
+ },
+ "audio/l1u2.mp3": {
+  "key": "577a28ee59b6f5dd",
+  "seconds": 3.3
+ },
+ "audio/l1u3.mp3": {
+  "key": "91c2da3b7a758058",
+  "seconds": 3.8
+ },
+ "audio/l1u4.mp3": {
+  "key": "9c69bb0f92fb9217",
+  "seconds": 3.8
+ },
+ "audio/l1u5.mp3": {
+  "key": "e8074a21853d7ed3",
+  "seconds": 45.9
+ },
+ "audio/l1u6.mp3": {
+  "key": "962417bd29d572f8",
+  "seconds": 36.8
+ },
+ "audio/l1u7.mp3": {
+  "key": "08fc31e864805e67",
+  "seconds": 90.7
+ },
+ "audio/l1u8.mp3": {
+  "key": "354bcfcb33f50951",
+  "seconds": 85.4
+ },
+ "audio/l2l1.mp3": {
+  "key": "ce16c6c6bd6bb28d",
+  "seconds": 2.9
+ },
+ "audio/l2l10.mp3": {
+  "key": "3d371bbd17f01025",
+  "seconds": 26.0
+ },
+ "audio/l2l11.mp3": {
+  "key": "8aae77cbcd2b60a2",
+  "seconds": 26.1
+ },
+ "audio/l2l12.mp3": {
+  "key": "2170f935def0c601",
+  "seconds": 26.1
+ },
+ "audio/l2l2.mp3": {
+  "key": "e0aba548543cd684",
+  "seconds": 1.7
+ },
+ "audio/l2l3.mp3": {
+  "key": "a043bc50358e0384",
+  "seconds": 2.2
+ },
+ "audio/l2l4.mp3": {
+  "key": "31e2518c2ba6b17e",
+  "seconds": 2.5
+ },
+ "audio/l2l5.mp3": {
+  "key": "55f336a41e965285",
+  "seconds": 2.4
+ },
+ "audio/l2l6.mp3": {
+  "key": "8e16e60a2425567f",
+  "seconds": 2.9
+ },
+ "audio/l2l7.mp3": {
+  "key": "c960e0c0a62c1aea",
+  "seconds": 2.7
+ },
+ "audio/l2l8.mp3": {
+  "key": "37c972b6d3adbf25",
+  "seconds": 3.1
+ },
+ "audio/l2l9.mp3": {
+  "key": "6c143bda3741bb2c",
+  "seconds": 29.4
+ },
+ "audio/l2r1.mp3": {
+  "key": "7038fa2d2f5634e5",
+  "seconds": 2.8
+ },
+ "audio/l2r10.mp3": {
+  "key": "2acf7d458a3ead2e",
+  "seconds": 3.1
+ },
+ "audio/l2r11.mp3": {
+  "key": "58e59a07223d389f",
+  "seconds": 3.5
+ },
+ "audio/l2r12.mp3": {
+  "key": "1b7d5ca357b6c661",
+  "seconds": 38.9
+ },
+ "audio/l2r13.mp3": {
+  "key": "1af8d3d86dbb5e7b",
+  "seconds": 39.4
+ },
+ "audio/l2r14.mp3": {
+  "key": "101b96b06688e70b",
+  "seconds": 41.0
+ },
+ "audio/l2r15.mp3": {
+  "key": "c8d68891a0a0245c",
+  "seconds": 36.5
+ },
+ "audio/l2r16.mp3": {
+  "key": "d3a73987fefc9e6c",
+  "seconds": 33.2
+ },
+ "audio/l2r17.mp3": {
+  "key": "748d0ba3c732f5d5",
+  "seconds": 32.4
+ },
+ "audio/l2r18.mp3": {
+  "key": "48ceb9e88250c34d",
+  "seconds": 79.6
+ },
+ "audio/l2r19.mp3": {
+  "key": "36f6ab52f8e19954",
+  "seconds": 86.2
+ },
+ "audio/l2r2.mp3": {
+  "key": "782c4587e0016463",
+  "seconds": 2.5
+ },
+ "audio/l2r3.mp3": {
+  "key": "e0a8a652ab885963",
+  "seconds": 3.7
+ },
+ "audio/l2r4.mp3": {
+  "key": "f17352ed685aa1e1",
+  "seconds": 4.0
+ },
+ "audio/l2r5.mp3": {
+  "key": "68beadf9bbecf820",
+  "seconds": 2.6
+ },
+ "audio/l2r6.mp3": {
+  "key": "5811ded58f611c99",
+  "seconds": 4.2
+ },
+ "audio/l2r7.mp3": {
+  "key": "3419287e09b4827a",
+  "seconds": 3.6
+ },
+ "audio/l2r8.mp3": {
+  "key": "02c573d324cd82a8",
+  "seconds": 3.2
+ },
+ "audio/l2r9.mp3": {
+  "key": "76386c7437050c90",
+  "seconds": 3.3
+ },
+ "audio/l2u1.mp3": {
+  "key": "1761f302bc41cb9e",
+  "seconds": 2.9
+ },
+ "audio/l2u2.mp3": {
+  "key": "6a403b291af70f0c",
+  "seconds": 3.7
+ },
+ "audio/l2u3.mp3": {
+  "key": "dde9f5908b77c1c0",
+  "seconds": 2.3
+ },
+ "audio/l2u4.mp3": {
+  "key": "157c4e864cd4c101",
+  "seconds": 2.9
+ },
+ "audio/l2u5.mp3": {
+  "key": "9316f68a69213f80",
+  "seconds": 46.1
+ },
+ "audio/l2u6.mp3": {
+  "key": "b1ad755d7a49d52f",
+  "seconds": 35.8
+ },
+ "audio/l2u7.mp3": {
+  "key": "e6b09ddf72a4f2e1",
+  "seconds": 82.8
+ },
+ "audio/l2u8.mp3": {
+  "key": "ddf2e8d7ca840d82",
+  "seconds": 89.3
+ },
+ "audio/m1-interview.mp3": {
+  "key": "7faee5c8124abd9b",
+  "seconds": 10.5
+ },
+ "audio/m1-interview1.mp3": {
+  "key": "b4a5449db14761b7",
+  "seconds": 15.9
+ },
+ "audio/m1-interview2.mp3": {
+  "key": "87e7dc5faa096d75",
+  "seconds": 12.8
+ },
+ "audio/m1-interview3.mp3": {
+  "key": "084ae8200de7f517",
+  "seconds": 15.0
+ },
+ "audio/m1-interview4.mp3": {
+  "key": "2f164511b165976e",
+  "seconds": 13.1
+ },
+ "audio/m1-repeat.mp3": {
+  "key": "69041b2686332ee3",
+  "seconds": 9.7
+ },
+ "audio/m1-repeat1.mp3": {
+  "key": "693f3771e88b0bdb",
+  "seconds": 2.2
+ },
+ "audio/m1-repeat2.mp3": {
+  "key": "073520c3b60cb774",
+  "seconds": 2.2
+ },
+ "audio/m1-repeat3.mp3": {
+  "key": "a4db3327c0890ad5",
+  "seconds": 3.3
+ },
+ "audio/m1-repeat4.mp3": {
+  "key": "72ce2562d9f7332f",
+  "seconds": 3.0
+ },
+ "audio/m1-repeat5.mp3": {
+  "key": "c1465ac09e78e016",
+  "seconds": 3.8
+ },
+ "audio/m1-repeat6.mp3": {
+  "key": "ef4e3d6e94ef8239",
+  "seconds": 5.2
+ },
+ "audio/m1-repeat7.mp3": {
+  "key": "83613565a2d4a150",
+  "seconds": 5.5
+ },
+ "audio/m2-interview.mp3": {
+  "key": "f695d8999b64e6f0",
+  "seconds": 13.3
+ },
+ "audio/m2-interview1.mp3": {
+  "key": "9b5a97709a9cda90",
+  "seconds": 9.6
+ },
+ "audio/m2-interview2.mp3": {
+  "key": "8c8cce6d07488e6d",
+  "seconds": 9.2
+ },
+ "audio/m2-interview3.mp3": {
+  "key": "0e0d7fc269c7f1b6",
+  "seconds": 11.6
+ },
+ "audio/m2-interview4.mp3": {
+  "key": "0aa56bb6c7cf3687",
+  "seconds": 11.6
+ },
+ "audio/m2-repeat.mp3": {
+  "key": "04d511eb96f71c3a",
+  "seconds": 8.5
+ },
+ "audio/m2-repeat1.mp3": {
+  "key": "a9b3c4fc431ffc28",
+  "seconds": 2.8
+ },
+ "audio/m2-repeat2.mp3": {
+  "key": "62294671da731d0a",
+  "seconds": 3.3
+ },
+ "audio/m2-repeat3.mp3": {
+  "key": "102072097e86b3aa",
+  "seconds": 3.1
+ },
+ "audio/m2-repeat4.mp3": {
+  "key": "9bace9f18359ec1e",
+  "seconds": 3.7
+ },
+ "audio/m2-repeat5.mp3": {
+  "key": "342f2b5387004cc6",
+  "seconds": 4.8
+ },
+ "audio/m2-repeat6.mp3": {
+  "key": "13b6b90d93a5d33b",
+  "seconds": 5.4
+ },
+ "audio/m2-repeat7.mp3": {
+  "key": "b95c5087574fa4ab",
+  "seconds": 6.1
+ }
+}

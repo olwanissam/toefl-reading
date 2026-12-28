@@ -3,6 +3,8 @@ import { h, link } from './lib/dom.js';
 import { load, save } from './lib/store.js';
 import { homeView } from './views/home.js';
 import { timedView, timedIsRunning } from './views/timed.js';
+import { mockIsRunning, mockView } from './views/mock.js';
+import { reportView } from './views/report.js';
 import { practiceView, practiceRunView } from './views/practice.js';
 import { resultsView } from './views/results.js';
 import { historyView } from './views/history.js';
@@ -11,6 +13,8 @@ import { spellingView } from './views/spelling.js';
 
 const ROUTES = [
   [/^\/$/, homeView],
+  [/^\/mock$/, mockView],
+  [/^\/mock\/(\w+)$/, reportView],
   [/^\/test$/, timedView],
   [/^\/practice$/, practiceView],
   [/^\/practice\/run$/, practiceRunView],
@@ -21,7 +25,7 @@ const ROUTES = [
   [/^\/tips$/, tipsView],
   [/^\/spelling$/, spellingView],
 ];
-const NAV = [['/test', 'Timed test'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'History']];
+const NAV = [['/mock', 'Full mock'], ['/test', 'Reading test'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'History']];
 const SIZES = [100, 112.5, 125, 143.75, 162.5];
 
 const main = document.getElementById('main');
@@ -39,7 +43,7 @@ function renderHeader(path) {
     onclick: () => setSize(load('text-size', 1) + delta),
   }, text);
   document.getElementById('site-header').replaceChildren(
-    link('#/', 'Reading Practice', 'brand'),
+    link('#/', 'TOEFL Practice', 'brand'),
     h('nav', { 'aria-label': 'Main' }, NAV.map(([to, text]) =>
       h('a', { href: `#${to}`, 'aria-current': path.startsWith(to) ? 'page' : null }, text))),
     h('div', { class: 'sizes', role: 'group', 'aria-label': 'Text size' },
@@ -55,10 +59,14 @@ function render() {
     location.replace('#/test');
     return;
   }
+  if (path !== '/mock' && path !== '/test' && mockIsRunning()) {
+    location.replace('#/mock');
+    return;
+  }
   const [pattern, view] = ROUTES.find(([p]) => p.test(path)) ?? ROUTES[0];
   current?.dispose?.();
   current = view(...(path.match(pattern)?.slice(1) ?? []));
-  document.title = `${current.title} · Reading Practice`;
+  document.title = `${current.title} · TOEFL Practice`;
   document.body.classList.toggle('exam', Boolean(current.exam));
   renderHeader(path);
   main.replaceChildren(current.el);

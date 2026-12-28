@@ -1,0 +1,60 @@
+/* The full mock: listening, writing and speaking screens, and the report. */
+.exam-frame { max-width: 74rem; margin: 0 auto; padding: 0 1rem; }
+.exam-frame + .player { padding-top: .9rem; }
+.stack { display: grid; gap: .8rem; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.stack > * { max-width: 100%; }
+.stack > ul, .stack > ol, .stack > dl, .stack > details, .stack > .card, .stack > .scroll-x, .stack > article, .stack > .stack, .review-task > .stack { width: 100%; }
+.stack:empty { display: none; }
+.narrow { max-width: 46rem; width: 100%; margin: 0 auto; }
+
+.stage { min-height: 22rem; max-width: 40rem; margin: 0 auto; width: 100%; display: grid; gap: 1rem; align-content: center; justify-items: center; text-align: center; }
+.stage .scene { font-size: 1.1rem; max-width: 34rem; }
+.icon { width: 4.5rem; height: 4.5rem; padding: 1rem; border-radius: 50%; color: var(--accent); background: var(--tint); }
+.stage.mic .icon { color: light-dark(#fff, #14191a); background: var(--bad); }
+.bar.wide { width: min(24rem, 100%); margin: 0 auto .6rem; }
+.stage.mic .bar span { background: var(--bad); }
+.countdown { font-variant-numeric: tabular-nums; margin-bottom: 1rem; }
+
+.said { font: 1.15rem/1.55 var(--reading); padding: .8rem 1rem; background: var(--tint); border-radius: var(--radius); }
+.slots { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-height: 6.5rem; align-content: center; font: 1.15rem/1.4 var(--reading); }
+.slot { width: 5rem; height: 2.75rem; border-bottom: 2px solid var(--soft); }
+.bank { display: flex; flex-wrap: wrap; gap: .6rem; }
+.chip { font: 1.08rem/1.3 var(--reading); min-height: 2.75rem; padding: .5rem .9rem; color: var(--ink); background: var(--sheet); border: 1px solid var(--soft); border-radius: var(--radius); cursor: pointer; }
+.chip:hover:not(:disabled) { border-color: var(--accent); background: var(--tint); }
+.chip.placed { background: var(--tint); border-color: var(--accent); }
+.chip:disabled { opacity: .35; cursor: default; }
+
+.brief { display: grid; gap: .9rem; align-content: start; }
+.brief ul { margin: 0; padding-left: 1.2rem; }
+.post { display: grid; gap: .2rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.mail-head { color: var(--soft); overflow-wrap: anywhere; }
+.answer { font: 1.08rem/1.6 var(--ui); width: 100%; min-height: max(16rem, calc(100vh - 24rem)); padding: .9rem 1rem; color: var(--ink); background: var(--sheet); border: 1px solid var(--soft); border-radius: var(--radius); resize: vertical; }
+.answer.short { min-height: 6rem; }
+
+.problem { background: var(--bad-tint); color: var(--bad); border-color: transparent; }
+.text { white-space: pre-wrap; font: 1.05rem/1.65 var(--reading); overflow-wrap: anywhere; }
+.text.own { width: 100%; padding: .9rem 1.1rem; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); }
+.mark { white-space: nowrap; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.next { padding: .7rem 1rem; background: var(--tint); border-radius: var(--radius); }
+.criteria, .choices { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.criteria li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .6rem; align-items: start; }
+.badge.strong { background: var(--good-tint); color: var(--good); }
+.badge.weak { background: var(--bad-tint); color: var(--bad); }
+.badge.adequate { background: var(--warn-tint); color: var(--warn); }
+.choices li { padding: .35rem .7rem; border-radius: var(--radius); }
+.choices .right { background: var(--good-tint); }
+.choices .wrong { background: var(--bad-tint); }
+del { color: var(--bad); }
+ins { color: var(--good); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.built { padding-left: 1.6rem; display: grid; gap: 1.1rem; }
+audio { width: 24rem; max-width: 100%; }
+details.section { border-top: 1px solid var(--line); padding: .6rem 0; }
+details.section > summary h2 { display: inline; }
+td .text-button, th .text-button, .skill-name .text-button { padding: 0; text-align: left; }
+th .text-button { font-weight: 600; }
+
+@media (max-width: 52rem) {
+  .answer { min-height: 14rem; }
+  .criteria li { grid-template-columns: 1fr; gap: .2rem; }
+  .stage { min-height: 16rem; }
+}
