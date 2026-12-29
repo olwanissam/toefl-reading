@@ -99,7 +99,11 @@ export function lastResult(mock, records) {
     const [score] = scoreMock(record, mock);
     return score.waiting ? 'done, not marked yet' : `${score.scaled} / 30`;
   }
-  const { writing, speaking } = mock;
+  const { listening, writing, speaking } = mock;
+  if (listening) {
+    const marks = listeningMarks(record.done.listening.taskIds, record.done.listening.responses);
+    return `${marks.filter((m) => m.correct).length} of ${marks.length} correct`;
+  }
   if (writing?.sentences) return `${writing.sentences.filter((s, i) => sentenceCorrect(s, record.done.writing.build[i])).length} of ${writing.sentences.length} correct`;
   if (speaking?.repeat) return `${repeatPoints(record, mock) ?? '–'} of ${speaking.repeat.sentences.length * 5} points`;
   if (record.done.speaking?.skipped) return 'skipped';

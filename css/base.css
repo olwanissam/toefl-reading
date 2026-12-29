@@ -46,7 +46,7 @@ main:focus-visible, .prompt:focus-visible, .feedback:focus-visible { outline: no
   padding: .7rem max(1rem, calc((100vw - 68rem) / 2)); background: var(--sheet); border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
-nav { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; flex: 1; }
+nav { display: flex; flex-wrap: wrap; gap: .1rem .8rem; flex: 1; }
 nav a { color: var(--soft); text-decoration: none; padding: .35rem 0; border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); border-color: var(--accent); }

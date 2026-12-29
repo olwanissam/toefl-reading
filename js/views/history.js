@@ -45,7 +45,7 @@ export function historyView() {
     ...progressSections(progress, mockRecords),
     tests.length > 0 && h('h2', {}, 'Full mocks and single sections'),
     tests.length > 0 && mockTable(tests),
-    practice.length > 0 && h('h2', {}, 'Writing and Speaking practice'),
+    practice.length > 0 && h('h2', {}, 'Practice by section'),
     practice.length > 0 && h('div', { class: 'scroll-x' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Date', 'Set', 'Result'].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, practice.map((r) => h('tr', {}, h('td', {}, new Date(r.finishedAt).toLocaleDateString()), h('td', {}, link(`#/mock/${r.id}`, r.title)), h('td', {}, lastResult(findMock(r.mockId), [r]))))))),

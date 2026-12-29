@@ -4,6 +4,8 @@ import { SKILL_NAMES } from '../content/index.js';
 import { findMock, LISTENING_NAMES } from '../content/mock/index.js';
 import { bySkill, estimate, markTasks, weakest } from './scoring.js';
 import { listeningMarks } from './mock-session.js';
+import { kindOf, setFor } from './listening-types.js';
+import { KIND_NAMES } from '../content/listening/patterns.js';
 import { EXAMINED, overall, repeatPoints, scoreMock, sentenceCorrect } from './mock-scoring.js';
 import { isSlip, scoreRepeat, wordsOf } from './repeat.js';
 import { QUESTION_TYPES } from '../content/speaking/patterns.js';
@@ -49,7 +51,7 @@ function collect(history, mocks) {
       const marks = listeningMarks(listening.taskIds, listening.responses);
       for (const key of Object.keys(LISTENING_NAMES)) {
         const own = marks.filter((m) => m.task.task === key);
-        add(key, record, correct(own), own.length);
+        add(key, record, correct(own), own.length, { marks: own });
       }
     }
     if (writing) {
@@ -98,10 +100,10 @@ const FINDINGS = {
     const low = weakest(groups, 4) ?? weakest(groups, 1);
     return { why: `Your weakest type is ${SKILL_NAMES[low.key]}: ${low.correct} of ${low.total} correct.`, todo: 'Read its guide, then do one practice passage and find the sentence that proves each answer.', to: [`#/guides/${low.key}`, SKILL_NAMES[low.key]] };
   },
-  respond: () => ({ why: 'You often chose a reply that does not fit the line you heard.', todo: 'Go back to your last report and play each mistake again. Say what the speaker wants before you look at the replies.' }),
-  conversation: () => ({ why: 'You missed what the speakers mean or decide.', todo: 'Play your mistakes again without the transcript, and write down the problem and the final decision.' }),
-  announcement: () => ({ why: 'You missed purposes or practical details.', todo: 'Play your mistakes again and note only three things: what changed, when, and what to do.' }),
-  talk: () => ({ why: 'You missed ideas or examples in the talks.', todo: 'Play a talk again and make two columns, idea and example. Then answer its questions from your notes.' }),
+  respond: heard('respond', { why: 'You often chose a reply that does not fit the line you heard.', todo: 'Go back to your last report and play each mistake again. Say what the speaker wants before you look at the replies.' }),
+  conversation: heard('conversation', { why: 'You missed what the speakers mean or decide.', todo: 'Play your mistakes again without the transcript, and write down the problem and the final decision.' }),
+  announcement: heard('announcement', { why: 'You missed purposes or practical details.', todo: 'Play your mistakes again and note only three things: what changed, when, and what to do.' }),
+  talk: heard('talk', { why: 'You missed ideas or examples in the talks.', todo: 'Play a talk again and make two columns, idea and example. Then answer its questions from your notes.' }),
   build(results) {
     const patterns = new Map();
     for (const { pattern, correct: right } of recent(results, 6).flatMap((r) => r.marks)) {
@@ -146,6 +148,27 @@ const FINDINGS = {
     };
   },
 };
+
+/** Names the weakest type of question in a Listening task, once there are at least two of that type. */
+function heard(task, fallback) {
+  return (results) => {
+    const kinds = new Map();
+    for (const { task: from, question, correct: right } of recent(results, 5).flatMap((r) => r.marks)) {
+      const kind = kindOf(from, question);
+      const entry = kinds.get(kind) ?? { kind, right: 0, total: 0 };
+      entry.total += 1;
+      if (right) entry.right += 1;
+      kinds.set(kind, entry);
+    }
+    const low = [...kinds.values()].filter((k) => k.right < k.total && k.total > 1).sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total)[0];
+    if (!low) return { ...fallback, to: ['#/listening', 'Practice listening'] };
+    const set = setFor(task, low.kind);
+    return {
+      ...fallback, why: `Your weakest type is “${KIND_NAMES[low.kind]}”: ${low.right} of ${low.total} correct.`,
+      to: set ? [`#/listening/${set}`, 'Practice this type'] : ['#/listening', 'Practice with short talks'],
+    };
+  };
+}
 
 function examined(results) {
   const reviews = recent(results).flatMap((r) => r.reviews);

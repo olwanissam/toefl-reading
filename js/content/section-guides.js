@@ -33,8 +33,8 @@ export const SECTION_GUIDES = [
       'Writing full sentences in your notes and missing the next idea.',
     ],
     extra: { title: 'Four days of listening practice', rows: [
-      ['Day 1', 'Take one Listening section. For each mistake, open the transcript and find the words that prove the right answer.'],
-      ['Day 2', 'Play the recordings of your mistakes again without the text. Then repeat each line aloud with the speaker.'],
+      ['Day 1', 'Take one timed Listening test. For each mistake, open the transcript and find the words that prove the right answer.'],
+      ['Day 2', 'Do the practice sets for your two weakest types on the Listening page. Then repeat each line aloud with the speaker.'],
       ['Day 3', 'Listen to one short lecture or podcast. Stop every minute and say the main point in one sentence.'],
       ['Day 4', 'Work with the accent you find hardest: 15 minutes of British or Australian radio news.'],
     ] },
@@ -117,6 +117,7 @@ export const SECTION_GUIDES = [
       'Make two columns: idea on the left, example on the right. One or two words for each.',
       'Mark a change of direction with an arrow. Many talks go from an old explanation to a new one.',
       'When an example starts, ask what it proves. “Why does the speaker mention...?” asks exactly that.',
+      'Listen to the last sentence until the end. In half of the official talks it says what comes next, and a question asks about it.',
     ],
     traps: [
       'Writing down names and dates and missing the argument.',

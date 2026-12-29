@@ -74,7 +74,7 @@ export function startSection(mock, section) {
   location.hash = '#/mock';
 }
 /** The page that a test was started from. */
-export const homeOf = (mock) => (mock.readingForm ? '#/mock' : mock.speaking ? '#/speaking' : '#/writing');
+export const homeOf = (mock) => (mock.readingForm ? '#/mock' : mock.listening ? '#/listening' : mock.speaking ? '#/speaking' : '#/writing');
 export const belongsToMock = (recordId) => load(KEY, null)?.section?.sessionId === recordId;
 
 export function mockView() {

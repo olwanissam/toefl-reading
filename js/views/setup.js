@@ -5,7 +5,7 @@ import { play } from '../lib/audio.js';
 import { closeMicrophone, record, transcribe } from '../lib/speech.js';
 import { examinerKey, saveKey, testKey } from '../lib/examiner.js';
 
-export function soundCheck() {
+export function soundCheck({ microphone = true } = {}) {
   const out = h('div', { class: 'stack', 'aria-live': 'polite' });
   const say = (...content) => out.replaceChildren(...content.map((c) => (typeof c === 'string' ? h('p', {}, c) : c)));
   const listen = h('button', {
@@ -34,9 +34,9 @@ export function soundCheck() {
       }
     },
   }, 'Test the microphone');
-  return h('div', { class: 'card' }, h('h3', {}, 'Sound and microphone'),
-    h('p', {}, 'Use headphones and a quiet room. Do this once before your first mock, so that everything is downloaded.'),
-    h('div', { class: 'row' }, listen, speak), out);
+  return h('div', { class: 'card' }, h('h3', {}, microphone ? 'Sound and microphone' : 'Sound'),
+    h('p', {}, `Use headphones and a quiet room.${microphone ? ' Do this once before your first mock, so that everything is downloaded.' : ''}`),
+    h('div', { class: 'row' }, listen, microphone && speak), out);
 }
 
 export function examinerCard(onReady) {

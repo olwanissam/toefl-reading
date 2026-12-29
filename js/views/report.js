@@ -249,7 +249,7 @@ export function reportView(id) {
           h('p', { class: 'note' }, m.question.why))))) : [h('p', {}, 'No mistakes. Well done.')]));
     };
     draw(true);
-    return [h('p', {}, `Stage 2 was the ${route === 'upper' ? 'harder' : 'easier'} one.${route === 'lower' ? ' In the real test, that usually limits how high the score can go, so read this estimate as optimistic.' : ''}`),
+    return [route && h('p', {}, `Stage 2 was the ${route === 'upper' ? 'harder' : 'easier'} one.${route === 'lower' ? ' In the real test, that usually limits how high the score can go, so read this estimate as optimistic.' : ''}`),
       h('label', {}, h('input', { type: 'checkbox', checked: true, onchange: (e) => draw(e.target.checked) }), ' Mistakes only'), list];
   }
 
@@ -327,7 +327,7 @@ export function reportView(id) {
   const el = h('div', { class: 'page' },
     h('p', { class: 'task-name' }, `${mock.practice ? `${SECTION_NAMES[record.sections[0]]} practice` : record.sections.length === 4 ? 'Full mock' : `${SECTION_NAMES[record.sections[0]]} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
     h('h1', {}, record.title), status, top, h('h2', {}, 'Answers and feedback'), [...sections.values()],
-    h('p', { class: 'row' }, link('#/history', 'See your progress', 'button quiet'), link(homeOf(mock), { '#/mock': 'Back to the mock tests', '#/writing': 'Back to Writing', '#/speaking': 'Back to Speaking' }[homeOf(mock)], 'button')));
+    h('p', { class: 'row' }, link('#/history', 'See your progress', 'button quiet'), link(homeOf(mock), { '#/mock': 'Back to the mock tests', '#/listening': 'Back to Listening', '#/writing': 'Back to Writing', '#/speaking': 'Back to Speaking' }[homeOf(mock)], 'button')));
   if (unheard(record).length || (reviewsDue(record).length && examinerKey())) process();
   return { title: 'Mock result', el, dispose: () => { gone = true; urls.forEach((u) => URL.revokeObjectURL(u)); } };
 }

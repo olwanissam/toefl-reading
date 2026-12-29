@@ -83,3 +83,8 @@ a.set { text-decoration: none; }
 .chart .hit { fill: transparent; }
 .chart .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .chart-detail { font-size: .92rem; color: var(--soft); min-height: 2.8em; }
+
+/* Listening practice */
+.option.right { border-color: var(--good); background: var(--good-tint); }
+.option.wrong { border-color: var(--bad); background: var(--bad-tint); }
+.option:has(:disabled) { cursor: default; }

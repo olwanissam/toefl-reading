@@ -2,6 +2,8 @@ import test1 from './test1.js';
 import test2 from './test2.js';
 import test3 from './test3.js';
 import test4 from './test4.js';
+import { LISTENING_SETS } from '../listening/patterns.js';
+import { LISTENING_TESTS } from '../listening/tests.js';
 import { WRITING_TESTS } from '../writing/tests.js';
 import { SPEAKING_TESTS } from '../speaking/tests.js';
 import { INTERVIEW_SETS, REPEAT_SETS } from '../speaking/patterns.js';
@@ -27,11 +29,14 @@ for (const m of MOCKS) m.speaking.interview.types = TYPES[m.id].split(' ');
 
 const SPOKEN = [...SPEAKING_TESTS, ...REPEAT_SETS, ...INTERVIEW_SETS];
 
-/** Single Writing and Speaking tests and practice sets have the same shape as a mock, with fewer parts. */
-const known = new Map([...MOCKS, ...WRITING_TESTS, ...SENTENCE_SETS, ...EMAIL_SETS, ...DISCUSSION_SETS, ...SPOKEN].map((m) => [m.id, m]));
+/** Single Listening, Writing and Speaking tests and practice sets have the same shape as a mock, with fewer parts. */
+const known = new Map([...MOCKS, ...LISTENING_TESTS, ...LISTENING_SETS, ...WRITING_TESTS, ...SENTENCE_SETS, ...EMAIL_SETS, ...DISCUSSION_SETS, ...SPOKEN].map((m) => [m.id, m]));
 export const findMock = (id) => known.get(id);
 
-const listeningTasks = MOCKS.flatMap(({ listening: l }) => [...l.router, ...l.upper, ...l.lower]);
+const listeningTasks = [
+  ...[...MOCKS, ...LISTENING_TESTS].flatMap(({ listening: l }) => [...l.router, ...l.upper, ...l.lower]),
+  ...LISTENING_SETS.flatMap((set) => set.listening.tasks),
+];
 const byId = new Map(listeningTasks.map((t) => [t.id, t]));
 export const listeningTask = (id) => byId.get(id);
 

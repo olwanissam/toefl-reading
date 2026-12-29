@@ -7,6 +7,7 @@ import { mockIsRunning, mockView } from './views/mock.js';
 import { reportView } from './views/report.js';
 import { practiceView, practiceRunView } from './views/practice.js';
 import { resultsView } from './views/results.js';
+import { listeningPracticeView, listeningView } from './views/listening-practice.js';
 import { sentencePracticeView, writingView } from './views/writing-practice.js';
 import { repeatPracticeView, speakingView } from './views/speaking-practice.js';
 import { historyView } from './views/history.js';
@@ -18,6 +19,8 @@ const ROUTES = [
   [/^\/mock$/, mockView],
   [/^\/mock\/(\w+)$/, reportView],
   [/^\/test$/, timedView],
+  [/^\/listening$/, listeningView],
+  [/^\/listening\/([\w-]+)$/, listeningPracticeView],
   [/^\/writing$/, writingView],
   [/^\/writing\/([\w-]+)$/, sentencePracticeView],
   [/^\/speaking$/, speakingView],
@@ -31,7 +34,7 @@ const ROUTES = [
   [/^\/tips$/, tipsView],
   [/^\/spelling$/, spellingView],
 ];
-const NAV = [['/mock', 'Full mock'], ['/test', 'Reading test'], ['/writing', 'Writing'], ['/speaking', 'Speaking'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'Progress']];
+const NAV = [['/mock', 'Full mock'], ['/test', 'Reading'], ['/listening', 'Listening'], ['/writing', 'Writing'], ['/speaking', 'Speaking'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'Progress']];
 const SIZES = [100, 112.5, 125, 143.75, 162.5];
 
 const main = document.getElementById('main');
