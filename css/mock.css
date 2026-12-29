@@ -58,3 +58,20 @@ th .text-button { font-weight: 600; }
   .criteria li { grid-template-columns: 1fr; gap: .2rem; }
   .stage { min-height: 16rem; }
 }
+
+/* Progress */
+.focus-list { padding: 0; margin: 0; list-style: none; counter-reset: focus; display: grid; gap: .8rem; }
+.focus-list li { counter-increment: focus; display: grid; gap: .45rem; padding: 1rem 1.2rem 1rem 3.2rem; position: relative; background: var(--tint); border-radius: var(--radius); }
+.focus-list li::before { content: counter(focus); position: absolute; left: 1.2rem; top: .85rem; font-size: 1.35rem; font-weight: 650; color: var(--accent); }
+.chart { margin: 0; justify-items: stretch; }
+.chart figcaption { display: flex; justify-content: space-between; align-items: baseline; }
+.chart-now { font-size: 1.5rem; font-weight: 650; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { font: 11px var(--ui); fill: var(--soft); font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--accent); stroke: var(--sheet); stroke-width: 2; }
+.chart .dot.on { r: 6.5px; }
+.chart .hit { fill: transparent; }
+.chart .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.chart-detail { font-size: .92rem; color: var(--soft); min-height: 2.8em; }

@@ -20,6 +20,17 @@ function begin(title, tasks) {
   location.hash = '#/practice/run';
 }
 
+/** Shortcuts to several paragraphs in a row. */
+function wordSets(done) {
+  const fresh = PRACTICE.words.filter((t) => !done.has(t.id));
+  const set = (label, title, tasks) => h('li', {}, h('button', { type: 'button', class: 'set', onclick: () => begin(title, tasks) },
+    h('b', {}, label), h('span', {}, plural(tasks.length * 10, 'word'))));
+  return [
+    fresh.length > 3 && set('Three new paragraphs', 'Three word paragraphs', fresh.slice(0, 3)),
+    set(`All ${PRACTICE.words.length} paragraphs`, 'All word paragraphs', PRACTICE.words),
+  ];
+}
+
 export function practiceView() {
   const saved = load(KEY, null);
   const done = new Set(history().flatMap((r) => r.taskIds));
@@ -36,8 +47,7 @@ export function practiceView() {
           h('b', {}, task.title),
           h('span', {}, task.topic ? `${task.topic}, ` : '', plural(itemsOf(task).length, task.task === 'words' ? 'word' : 'question'),
             done.has(task.id) && h('span', { class: 'done' }, ' ✓ done'))))),
-      key === 'words' && h('li', {}, h('button', { type: 'button', class: 'set', onclick: () => begin('All word paragraphs', PRACTICE.words) },
-        h('b', {}, 'All eight paragraphs'), h('span', {}, '80 words')))))));
+      key === 'words' && wordSets(done)))));
   return { title: 'Practice', el };
 }
 

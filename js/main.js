@@ -25,7 +25,7 @@ const ROUTES = [
   [/^\/tips$/, tipsView],
   [/^\/spelling$/, spellingView],
 ];
-const NAV = [['/mock', 'Full mock'], ['/test', 'Reading test'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'History']];
+const NAV = [['/mock', 'Full mock'], ['/test', 'Reading test'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/guides', 'Guides'], ['/tips', 'Tips'], ['/history', 'Progress']];
 const SIZES = [100, 112.5, 125, 143.75, 162.5];
 
 const main = document.getElementById('main');

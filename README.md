@@ -55,10 +55,10 @@ histories, and so do a laptop and a phone.
 | --- | --- |
 | Full mocks | 4 tests with Reading, Listening, Writing and Speaking in the official order, 120 questions each. Every section can also be taken alone |
 | Timed Reading tests | 4 full sections, 50 questions and 30 minutes each, with a harder and an easier module 2. They are also the Reading sections of the mocks |
-| Untimed practice | 8 Complete the Words paragraphs, 3 daily life texts, 2 academic passages, 5 extended passages of 600 to 800 words |
+| Untimed practice | 18 Complete the Words paragraphs, 3 daily life texts, 2 academic passages, 5 extended passages of 600 to 800 words |
 | Spelling notebook | The words you miss, plus 42 academic words that are often misspelled |
 | Guides and tips | An overview of each section, a guide for each of the 12 tasks and 8 Reading question types, sample answers at two levels, time management, reading speed, vocabulary |
-| Results | Raw score, estimated scores, time, full review, history, weakest question type |
+| Progress | What to work on next and why, scores over time for each section, first and latest result for each task, all corrections by the examiner, every past result |
 
 ## The examiner
 
