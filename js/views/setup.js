@@ -45,7 +45,7 @@ export function examinerCard(onReady) {
     const status = h('p', { role: 'status' }, message ?? '');
     if (examinerKey()) {
       card.replaceChildren(h('h3', {}, 'Examiner'),
-        h('p', {}, 'Your key is saved in this browser. Claude Haiku will mark your Writing and Speaking after each mock.'), status,
+        h('p', {}, 'Your key is saved in this browser. Claude Haiku will mark your Writing and Speaking after each test.'), status,
         h('button', { type: 'button', class: 'text-button', onclick: () => { saveKey(''); draw('The key was removed.'); } }, 'Remove the key from this browser'));
       return;
     }

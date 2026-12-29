@@ -4,8 +4,9 @@ import { SKILL_NAMES } from '../content/index.js';
 import { findMock, LISTENING_NAMES } from '../content/mock/index.js';
 import { bySkill, estimate, markTasks, weakest } from './scoring.js';
 import { listeningMarks } from './mock-session.js';
-import { EXAMINED, overall, scoreMock, sentenceCorrect } from './mock-scoring.js';
-import { scoreRepeat } from './repeat.js';
+import { EXAMINED, overall, repeatPoints, scoreMock, sentenceCorrect } from './mock-scoring.js';
+import { isSlip, scoreRepeat, wordsOf } from './repeat.js';
+import { QUESTION_TYPES } from '../content/speaking/patterns.js';
 import { PATTERN_NAMES } from '../content/writing/patterns.js';
 
 // What each task is worth on the 0-30 scale of its section, from the number of points it supplies.
@@ -57,13 +58,14 @@ function collect(history, mocks) {
       for (const key of EXAMINED.writing) if (record.reviews?.[key]) add(key, record, record.reviews[key].score, 5, { reviews: [record.reviews[key]] });
     }
     if (speaking && !speaking.skipped && Object.keys(speaking.clips ?? {}).length) {
-      const clips = mock.speaking.repeat.sentences.map((_, i) => speaking.clips[`repeat${i + 1}`]);
-      if (clips.every((c) => !c || c.transcript !== undefined)) {
-        const scores = mock.speaking.repeat.sentences.map(([text], i) => scoreRepeat(text, clips[i]?.transcript ?? '').score);
-        add('repeat', record, scores.reduce((a, b) => a + b, 0), scores.length * 5, { scores });
+      const { repeat, interview } = mock.speaking;
+      const points = repeat && repeatPoints(record, mock);
+      if (repeat && points !== null) {
+        const said = repeat.sentences.map(([text], i) => ({ text, ...scoreRepeat(text, speaking.clips[`repeat${i + 1}`]?.transcript ?? '') }));
+        add('repeat', record, points, said.length * 5, { said });
       }
       const reviews = EXAMINED.speaking.map((key) => record.reviews?.[key]);
-      if (reviews.every(Boolean)) add('interview', record, reviews.reduce((sum, r) => sum + r.score, 0), 20, { reviews });
+      if (interview && reviews.every(Boolean)) add('interview', record, reviews.reduce((sum, r) => sum + r.score, 0), 20, { reviews, types: interview.types });
     }
   }
   return tasks;
@@ -117,16 +119,32 @@ const FINDINGS = {
     };
   },
   repeat(results) {
-    const scores = recent(results).map((r) => r.scores);
-    const mean = (from, to) => { const all = scores.flatMap((s) => s.slice(from, to)); return all.reduce((a, b) => a + b, 0) / all.length; };
-    const [short, long] = [mean(0, 4), mean(4, 7)];
-    return short - long >= 0.7
-      ? { why: `The long sentences are the problem: ${long.toFixed(1)} of 5 on average, and ${short.toFixed(1)} for the short ones.`, todo: 'Repeat sentences of 12 to 18 words every day, in groups of three to five words.' }
-      : { why: 'You lose words in short and long sentences alike.', todo: 'Listen for the meaning and repeat at once. Take care with small words and with endings such as -s and -ed.' };
+    const said = recent(results).flatMap((r) => r.said);
+    const mean = (list) => (list.length ? list.reduce((sum, x) => sum + x.score, 0) / list.length : null);
+    const long = mean(said.filter((x) => x.text.split(' ').length >= 10));
+    const short = mean(said.filter((x) => x.text.split(' ').length < 10));
+    if (long !== null && short !== null && short - long >= 0.7) {
+      return { why: `The long sentences are the problem: ${long.toFixed(1)} of 5 on average, and ${short.toFixed(1)} for the short ones.`, todo: 'Repeat sentences of 10 to 16 words every day, in groups of three to five words.', to: ['#/speaking/sr-long', 'Practice long sentences'] };
+    }
+    const wrong = said.flatMap((x) => x.steps.filter((s) => s.word !== s.said).map((s) => isSlip(s, wordsOf(x.text))));
+    const slips = wrong.filter(Boolean).length;
+    return slips * 2 >= wrong.length
+      ? { why: `${slips} of your last ${wrong.length} differences were small words or endings, such as the, of, -s or -ed.`, todo: 'Repeat short sentences and aim for a perfect copy. Check every small word.', to: ['#/speaking/sr-facts', 'Practice short sentences'] }
+      : { why: 'You lose whole words in short and long sentences alike.', todo: 'Listen for the meaning, see the scene, and repeat at once in groups of words.', to: ['#/speaking', 'Practice sentences'] };
   },
   email: (results) => ({ ...examined(results), to: ['#/writing', 'Practice emails'] }),
   discussion: (results) => ({ ...examined(results), to: ['#/writing', 'Practice posts'] }),
-  interview: examined,
+  interview(results) {
+    const types = new Map();
+    for (const { reviews, types: names } of recent(results)) reviews.forEach((r, i) => types.set(names[i], [...types.get(names[i]) ?? [], r.score]));
+    const means = [...types].map(([type, scores]) => [type, scores.reduce((a, b) => a + b, 0) / scores.length]).sort((a, b) => a[1] - b[1]);
+    const [low, best] = [means[0], means.at(-1)];
+    const found = examined(results);
+    return {
+      ...found, to: ['#/speaking', 'Practice by type of question'],
+      why: best[1] - low[1] >= 0.5 ? `Your lowest type of question is “${QUESTION_TYPES[low[0]]}”: ${low[1].toFixed(1)} of 5 on average. ${found.why}` : found.why,
+    };
+  },
 };
 
 function examined(results) {

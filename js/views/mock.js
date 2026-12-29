@@ -65,6 +65,16 @@ export function mockIsRunning() {
 }
 /** The saved mock, if one is waiting to be continued. */
 export const openMock = () => load(KEY, null);
+/** Shown on the pages for one section, while something is still open. */
+export const openMockCard = () => openMock() && h('div', { class: 'card resume' },
+  h('p', {}, h('b', {}, openMock().title), ' is still open. Finish or quit it before you start something new.'), link('#/mock', 'Continue', 'button'));
+/** Starts one section of a test, or a practice set, in the exam screen. */
+export function startSection(mock, section) {
+  if (!openMock()) save(KEY, startMock(mock, [section], Date.now()));
+  location.hash = '#/mock';
+}
+/** The page that a test was started from. */
+export const homeOf = (mock) => (mock.readingForm ? '#/mock' : mock.speaking ? '#/speaking' : '#/writing');
 export const belongsToMock = (recordId) => load(KEY, null)?.section?.sessionId === recordId;
 
 export function mockView() {
@@ -153,8 +163,8 @@ function directionsView(state, mock) {
     if (!await ask(el, { title: 'Quit this test?', text: 'Everything from this test will be deleted, except a finished Reading section, which stays in your history.', yes: 'Quit and delete', danger: true })) return;
     deleteClips(state.id).catch(() => {});
     remove(KEY);
-    if (mock.speaking) refresh();
-    else location.hash = '#/writing';
+    if (homeOf(mock) === '#/mock') refresh();
+    else location.hash = homeOf(mock);
   };
   el.append(
     h('p', { class: 'task-name' }, state.sections.length > 1 ? `${state.title}, section ${state.at + 1} of ${state.sections.length}` : state.title),

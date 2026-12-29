@@ -34,7 +34,7 @@ export const EXAMINED = {
 /** The answers of a record that still have no mark. */
 export const reviewsDue = (record, mock) => record.sections
   .flatMap((s) => (record.done[s] && !record.done[s].skipped ? EXAMINED[s] ?? [] : []))
-  .filter((key) => !record.reviews?.[key] && (key.startsWith('interview') || mock.writing[key]));
+  .filter((key) => !record.reviews?.[key] && (key.startsWith('interview') ? mock.speaking.interview : mock.writing[key]));
 
 /** A whole sentence as text, with a capital letter and correct spacing. */
 export function fullSentence({ before, after }, words) {
@@ -46,7 +46,7 @@ const spoken = (clip) => clip?.transcript !== undefined;
 
 /** One entry per section taken: a result, or { section, waiting } when something is not marked yet. */
 export function scoreMock(record, mock) {
-  if (mock.practice) return [{ section: 'writing', waiting: 'Practice' }];
+  if (mock.practice) return [{ section: record.sections[0], waiting: 'Practice' }];
   return record.sections.map((section) => {
     const data = record.done[section];
     if (!data) return { section, waiting: 'Not taken' };
@@ -82,4 +82,28 @@ export function overall(scores) {
   if (scores.length < 4 || scores.some((s) => s.waiting)) return null;
   const mean = scores.reduce((sum, s) => sum + s.band, 0) / 4;
   return { band: Math.round(mean * 2) / 2, total: scores.reduce((sum, s) => sum + s.scaled, 0) };
+}
+
+/** The points for the sentences to repeat, or null while a recording is not text yet. */
+export function repeatPoints(record, mock) {
+  const clips = mock.speaking.repeat.sentences.map((_, i) => record.done.speaking.clips?.[`repeat${i + 1}`]);
+  if (clips.some((clip) => clip && !spoken(clip))) return null;
+  return mock.speaking.repeat.sentences.reduce((sum, [text], i) => sum + scoreRepeat(text, clips[i]?.transcript ?? '').score, 0);
+}
+
+/** The latest result of a single test or practice set in a few words, or null. */
+export function lastResult(mock, records) {
+  const record = records.find((r) => r.mockId === mock.id);
+  if (!record) return null;
+  if (!mock.practice) {
+    const [score] = scoreMock(record, mock);
+    return score.waiting ? 'done, not marked yet' : `${score.scaled} / 30`;
+  }
+  const { writing, speaking } = mock;
+  if (writing?.sentences) return `${writing.sentences.filter((s, i) => sentenceCorrect(s, record.done.writing.build[i])).length} of ${writing.sentences.length} correct`;
+  if (speaking?.repeat) return `${repeatPoints(record, mock) ?? '–'} of ${speaking.repeat.sentences.length * 5} points`;
+  if (record.done.speaking?.skipped) return 'skipped';
+  if (reviewsDue(record, mock).length) return 'done, not marked yet';
+  const scores = Object.values(record.reviews).map((r) => r.score);
+  return `${scores.reduce((a, b) => a + b, 0)} / ${scores.length * 5}`;
 }

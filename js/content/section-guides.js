@@ -288,7 +288,7 @@ export const SECTION_GUIDES = [
   {
     id: 'repeat', section: 'Speaking', group: 'Tasks', title: 'Listen and Repeat', time: '8 to 12 seconds for each of 7 sentences',
     summary: 'You hear a sentence once and say it again exactly.',
-    purpose: 'It tests your memory for English structure and your clarity. The sentences get longer. An exact repetition gets 5 points, and one with small changes that keep the meaning gets 4.',
+    purpose: 'It tests your memory for English structure and your clarity. The sentences get longer: in the official ETS practice sets, from 4 or 5 words to about 15. An exact repetition gets 5 points, and one with small changes that keep the meaning gets 4.',
     steps: [
       'Listen for meaning and see the scene. A sentence that you understand is easier to keep than a list of words.',
       'Hear it in groups: “Please leave your coats | in the lockers | next to the entrance.”',
@@ -316,7 +316,7 @@ export const SECTION_GUIDES = [
   {
     id: 'interview', section: 'Speaking', group: 'Tasks', title: 'Take an Interview', time: '45 seconds for each of 4 questions, no preparation',
     summary: 'Four spoken questions on one topic, from your own experience to your opinion.',
-    purpose: 'It tests whether you can answer at once, develop the answer and keep a natural pace. The first questions are usually about you, and the later ones ask for an opinion.',
+    purpose: 'It tests whether you can answer at once, develop the answer and keep a natural pace. The first questions are usually about you, and the later ones ask for an opinion. In the official sets, some also ask you to suggest one or two ideas, or to name a positive and a negative effect.',
     steps: [
       'Answer in the first sentence. Do not repeat the question.',
       'Give a reason: “because...”.',

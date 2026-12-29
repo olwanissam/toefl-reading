@@ -2,46 +2,28 @@
 // same exam screen as a mock. Sentence sets are untimed and explain every answer at once.
 import { h, link, plural } from '../lib/dom.js';
 import { load, remove, save } from '../lib/store.js';
-import { startMock } from '../lib/mock-session.js';
-import { fullSentence, reviewsDue, scoreMock, sentenceCorrect, sentenceOf } from '../lib/mock-scoring.js';
+import { fullSentence, lastResult, sentenceCorrect, sentenceOf } from '../lib/mock-scoring.js';
 import { addMock, mocks } from '../lib/mock-store.js';
 import { DISCUSSION_SETS, EMAIL_SETS, OFFICIAL, SENTENCE_SETS } from '../content/writing/patterns.js';
 import { WRITING_TESTS } from '../content/writing/tests.js';
 import { sentenceBoard } from './builder.js';
 import { examinerCard } from './setup.js';
-import { openMock } from './mock.js';
+import { openMock, openMockCard, startSection } from './mock.js';
 
 const KEY = 'sentence-practice';
-
-/** The latest result of a test or set in a few words, or nothing. */
-export function lastResult(mock, records) {
-  const record = records.find((r) => r.mockId === mock.id);
-  if (!record) return null;
-  if (mock.writing.sentences && mock.practice) {
-    const right = mock.writing.sentences.filter((s, i) => sentenceCorrect(s, record.done.writing.build[i])).length;
-    return `${right} of ${mock.writing.sentences.length} correct`;
-  }
-  if (reviewsDue(record, mock).length) return 'done, not marked yet';
-  if (!mock.practice) return `${scoreMock(record, mock)[0].scaled} / 30`;
-  return `${record.reviews[mock.writing.email ? 'email' : 'discussion'].score} / 5`;
-}
 
 export function writingView() {
   const records = mocks();
   const running = openMock();
   const saved = load(KEY, null);
-  const start = (mock) => {
-    if (openMock()) { location.hash = '#/mock'; return; }
-    save('mock', startMock(mock, ['writing'], Date.now()));
-    location.hash = '#/mock';
-  };
+  const start = (mock) => startSection(mock, 'writing');
   const done = (mock) => { const text = lastResult(mock, records); return text && h('span', { class: 'done' }, ` ✓ ${text}`); };
   const texts = (sets) => h('ul', { class: 'set-list' }, sets.map((set) => h('li', {},
     h('button', { type: 'button', class: 'set', disabled: Boolean(running), onclick: () => start(set) }, h('b', {}, set.kind), h('span', {}, set.title, done(set))))));
   const el = h('div', { class: 'page' },
     h('h1', {}, 'Writing'),
     h('p', { class: 'lead' }, 'Full timed Writing tests, and practice for each pattern that appears in the official ETS practice tests.'),
-    running && h('div', { class: 'card resume' }, h('p', {}, h('b', {}, running.title), ' is still open. Finish or quit it before you start something new.'), link('#/mock', 'Continue', 'button')),
+    openMockCard(),
     saved && h('div', { class: 'card resume' }, h('p', {}, 'You have an unfinished set of sentences.'), link(`#/writing/${saved.setId}`, 'Continue', 'button')),
     h('h2', {}, 'Timed Writing tests'),
     h('p', {}, 'Ten sentences in 6 minutes, an email in 7 and a discussion post in 10, as in the real section. None of this appears in the full mocks.'),

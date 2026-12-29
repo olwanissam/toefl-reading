@@ -4,13 +4,13 @@
 const FUNCTION_WORDS = new Set(('a an the this that these those of to in on at by for from with near into up as and or but if so than then '
   + 'is are was were be been being am do does did have has had will would can could should may might must shall '
   + 'i you he she it we they me him her us them my your his its our their please who which what there here').split(' '));
-const SPELLINGS = { colour: 'color', ok: 'okay', theatre: 'theater', centre: 'center', programme: 'program' };
-const NUMBERS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 15: 'fifteen', '3rd': 'third' };
+const SPELLINGS = { colour: 'color', ok: 'okay', catalogue: 'catalog', racquets: 'rackets', practise: 'practice', advisors: 'advisers', theatre: 'theater', centre: 'center', programme: 'program' };
+const NUMBERS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 15: 'fifteen', '1st': 'first', '3rd': 'third' };
 const CONTRACTIONS = [[/\bo'clock\b/g, 'oclock'], [/\bwon't\b/g, 'will not'], [/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'],
   [/n't\b/g, ' not'], [/'re\b/g, ' are'], [/'ll\b/g, ' will'], [/'ve\b/g, ' have'], [/'d\b/g, ' would'], [/\b(it|that|here|there)'s\b/g, '$1 is'], [/'m\b/g, ' am']];
 
 export function wordsOf(text) {
-  let t = text.toLowerCase().replace(/[’‘]/g, "'").replace(/\b9:00\b/g, "9 o'clock").replace(/\bweb site\b/g, 'website');
+  let t = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/\bweb site\b/g, 'website').replace(/\beveryday\b/g, 'every day').replace(/\bwhite board/g, 'whiteboard').replace(/\broom mate/g, 'roommate');
   for (const [from, to] of CONTRACTIONS) t = t.replace(from, to);
   return t.replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
     .filter((w) => !/^(u+m+|u+h+|e+r+m*|h+m+)$/.test(w))
@@ -36,17 +36,21 @@ export function align(target, said) {
   return steps.reverse();
 }
 
+/** A small word or a changed ending (book, books) is a slip. Anything else is a lost word. */
+export const isSlip = (s, target) => (s.word === null ? FUNCTION_WORDS.has(s.said) || target.includes(s.said)
+  : FUNCTION_WORDS.has(s.word) || (s.said !== null && stem(s.said) === stem(s.word)));
+
 const stem = (w) => w.replace(/(ies|es|s|ed|ing)$/, '');
 
 export function scoreRepeat(sentence, transcript) {
   const target = wordsOf(sentence);
-  const said = wordsOf(transcript);
+  // The software writes “eight” and “eight o'clock” both as 8:00, and may add a.m. or p.m.
+  const heard = /[ap]\.m\./i.test(sentence) ? transcript : transcript.replace(/\b(\d{1,2}(?::\d\d)?)\s*[ap]\.?m\b/gi, '$1');
+  const said = wordsOf(heard.replace(/\b(\d{1,2}):00\b/g, /o['’]clock/i.test(sentence) ? "$1 o'clock" : '$1'));
   const steps = align(target, said);
   if (!said.length) return { score: 0, steps };
   const kept = steps.filter((s) => s.word && s.word === s.said).length;
-  // An ending that changed (book, books) counts as a small slip, like a function word.
-  const small = (s) => (s.word === null ? FUNCTION_WORDS.has(s.said) || target.includes(s.said)
-    : FUNCTION_WORDS.has(s.word) || (s.said !== null && stem(s.said) === stem(s.word)));
+  const small = (s) => isSlip(s, target);
   const wrong = steps.filter((s) => s.word !== s.said);
   const slips = wrong.filter(small).length;
   const lost = wrong.length - slips;

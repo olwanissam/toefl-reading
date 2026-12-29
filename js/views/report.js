@@ -6,13 +6,18 @@ import { displayOrder } from '../lib/options.js';
 import { markTasks } from '../lib/scoring.js';
 import { audioFor, findMock, LISTENING_NAMES } from '../content/mock/index.js';
 import { listeningMarks, SECTION_NAMES } from '../lib/mock-session.js';
-import { cefr, EXAMINED, fullSentence, overall, reviewsDue as due, scoreMock, sentenceCorrect, sentenceOf } from '../lib/mock-scoring.js';
+import { cefr, EXAMINED, fullSentence, overall, repeatPoints, reviewsDue as due, scoreMock, sentenceCorrect, sentenceOf } from '../lib/mock-scoring.js';
 import { scoreRepeat } from '../lib/repeat.js';
 import { countWords, examine, examinerKey, pacePerMinute } from '../lib/examiner.js';
 import { findMockRecord, updateMock } from '../lib/mock-store.js';
 import { loadClip, transcribe } from '../lib/speech.js';
 import { examinerCard } from './setup.js';
 import { discussionTask, emailTask } from './writing.js';
+import { homeOf } from './mock.js';
+import { QUESTION_TYPES } from '../content/speaking/patterns.js';
+
+/** What was said, with the differences marked. */
+export const repeatSteps = (steps) => steps.flatMap((s) => [s.word === s.said ? s.word : [s.word && h('del', {}, s.word), s.word && s.said && ' ', s.said && h('ins', {}, s.said)], ' ']);
 
 const show = (band) => band.toFixed(1).replace('.0', '');
 const outside = ([name, url]) => h('a', { href: url, target: '_blank', rel: 'noopener' }, name);
@@ -152,9 +157,10 @@ export function reportView(id) {
       if (record.reviews.discussion) add('Write for an Academic Discussion', record.reviews.discussion.score, 5, 'writing', 'discussion');
     }
     if (speaking && !speaking.skipped && !unheard(record).length && spokenKeys(record).length) {
-      add('Listen and Repeat', mock.speaking.repeat.sentences.reduce((sum, [text], i) => sum + scoreRepeat(text, speaking.clips[`repeat${i + 1}`]?.transcript ?? '').score, 0), 35, 'speaking', 'repeat');
+      const { repeat, interview } = mock.speaking;
+      if (repeat) add('Listen and Repeat', repeatPoints(record, mock), repeat.sentences.length * 5, 'speaking', 'repeat');
       const marks = EXAMINED.speaking.map((k) => record.reviews[k]?.score);
-      if (!marks.includes(undefined)) add('Take an Interview', marks.reduce((a, b) => a + b, 0), 20, 'speaking', 'interview');
+      if (interview && !marks.includes(undefined)) add('Take an Interview', marks.reduce((a, b) => a + b, 0), 20, 'speaking', 'interview');
     }
     return rows.sort((a, b) => a.points / a.max - b.points / b.max);
   }
@@ -274,7 +280,7 @@ export function reportView(id) {
     if (record.done.speaking.skipped) return h('p', {}, 'You skipped this section.');
     const clip = (key) => record.done.speaking.clips[key];
     return [
-      h('h3', {}, 'Listen and Repeat'),
+      mock.speaking.repeat && [h('h3', {}, 'Listen and Repeat'),
       h('p', { class: 'note' }, 'Marked by comparing words. Missing or changed words are struck through, and added words are underlined.'),
       h('ol', { class: 'built' }, mock.speaking.repeat.sentences.map(([text], i) => {
         const key = `repeat${i + 1}`;
@@ -283,14 +289,14 @@ export function reportView(id) {
           if (clip(key).transcript === undefined) return [h('p', {}, text), h('p', { class: 'note' }, 'Not marked yet.'), sound(key)];
           const { score, steps } = scoreRepeat(text, clip(key).transcript);
           return [h('p', {}, h('b', { class: 'mark' }, `${score} / 5`), ' ', text),
-            score < 5 && h('p', {}, 'You: ', steps.flatMap((s) => [s.word === s.said ? s.word : [s.word && h('del', {}, s.word), s.word && s.said && ' ', s.said && h('ins', {}, s.said)], ' '])),
+            score < 5 && h('p', {}, 'You: ', repeatSteps(steps)),
             sound(key), score < 5 && fixTranscript(key)];
         }));
-      })),
-      h('h3', {}, 'Take an Interview'),
+      }))],
+      mock.speaking.interview && [h('h3', {}, 'Take an Interview'),
       mock.speaking.interview.questions.map((question, i) => {
         const key = `interview${i + 1}`;
-        return h('article', { class: 'review-task' }, h('h4', {}, `Question ${i + 1}`), h('p', {}, question), block(key, () => {
+        return h('article', { class: 'review-task' }, h('h4', {}, `Question ${i + 1}`, h('span', { class: 'task-name' }, ` ${QUESTION_TYPES[mock.speaking.interview.types[i]]}`)), h('p', {}, question), block(key, () => {
           if (!clip(key)) return [h('p', { class: 'note' }, 'No recording.'), reviewOf(key)];
           const { transcript, pace } = clip(key);
           if (transcript === undefined) return [sound(key), h('p', { class: 'note' }, 'Not turned into text yet.')];
@@ -298,7 +304,7 @@ export function reportView(id) {
             transcript && pace && h('p', { class: 'task-name' }, `${countWords(transcript)} words, ${pacePerMinute(transcript, pace)} a minute. You spoke for ${Math.round(pace.speech)} of 45 seconds, with ${pace.pauses} ${pace.pauses === 1 ? 'pause' : 'pauses'} of a second or more.`),
             fixTranscript(key), reviewOf(key)];
         }));
-      }),
+      })],
     ];
   }
 
@@ -319,9 +325,9 @@ export function reportView(id) {
   drawTop();
   say();
   const el = h('div', { class: 'page' },
-    h('p', { class: 'task-name' }, `${mock.practice ? 'Writing practice' : record.sections.length === 4 ? 'Full mock' : `${SECTION_NAMES[record.sections[0]]} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
+    h('p', { class: 'task-name' }, `${mock.practice ? `${SECTION_NAMES[record.sections[0]]} practice` : record.sections.length === 4 ? 'Full mock' : `${SECTION_NAMES[record.sections[0]]} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
     h('h1', {}, record.title), status, top, h('h2', {}, 'Answers and feedback'), [...sections.values()],
-    h('p', { class: 'row' }, link('#/history', 'See your progress', 'button quiet'), mock.speaking ? link('#/mock', 'Back to the mock tests', 'button') : link('#/writing', 'Back to Writing', 'button')));
+    h('p', { class: 'row' }, link('#/history', 'See your progress', 'button quiet'), link(homeOf(mock), { '#/mock': 'Back to the mock tests', '#/writing': 'Back to Writing', '#/speaking': 'Back to Speaking' }[homeOf(mock)], 'button')));
   if (unheard(record).length || (reviewsDue(record).length && examinerKey())) process();
   return { title: 'Mock result', el, dispose: () => { gone = true; urls.forEach((u) => URL.revokeObjectURL(u)); } };
 }

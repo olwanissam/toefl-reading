@@ -28,13 +28,14 @@ export function startMock(mock, sections, now) {
   return {
     id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     mockId: mock.id, title: mock.title, sections, at: 0, startedAt: now, done: {},
-    section: sections[0] === 'reading' ? { name: 'reading' } : { ...newSection(sections[0]), ...(mock.practice && { parts: writingParts(mock) }) },
+    section: sections[0] === 'reading' ? { name: 'reading' } : { ...newSection(sections[0]), ...(mock.practice && { parts: practiceParts(mock) }) },
   };
 }
 
 const newSection = (name) => ({ name, status: 'intro', index: 0, position: 0, responses: {}, used: {}, warned: [] });
-/** A practice set has only some of the three Writing parts. */
-const writingParts = ({ writing }) => PARTS.writing.filter((part) => (part === 'build' ? writing.sentences : writing[part]));
+/** A practice set has only some of the parts of its section. */
+const practiceParts = ({ writing, speaking }) => (speaking ? PARTS.speaking.filter((part) => speaking[part])
+  : PARTS.writing.filter((part) => (part === 'build' ? writing.sentences : writing[part])));
 const partsOf = (s) => s.parts ?? PARTS[s.name];
 export const partOf = (s) => partsOf(s)[s.index];
 

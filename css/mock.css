@@ -63,6 +63,10 @@ a.set { text-decoration: none; }
 .set:disabled { opacity: .55; cursor: default; }
 .chip.placed:disabled { opacity: 1; }
 
+/* Speaking practice */
+.player-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .8rem; margin: 0; }
+.player-line span { min-width: 5.5rem; color: var(--soft); }
+
 /* Progress */
 .focus-list { padding: 0; margin: 0; list-style: none; counter-reset: focus; display: grid; gap: .8rem; }
 .focus-list li { counter-increment: focus; display: grid; gap: .45rem; padding: 1rem 1.2rem 1rem 3.2rem; position: relative; background: var(--tint); border-radius: var(--radius); }

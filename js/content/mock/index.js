@@ -3,6 +3,8 @@ import test2 from './test2.js';
 import test3 from './test3.js';
 import test4 from './test4.js';
 import { WRITING_TESTS } from '../writing/tests.js';
+import { SPEAKING_TESTS } from '../speaking/tests.js';
+import { INTERVIEW_SETS, REPEAT_SETS } from '../speaking/patterns.js';
 import { DISCUSSION_SETS, EMAIL_SETS, SENTENCE_SETS } from '../writing/patterns.js';
 
 // The grammar pattern of each sentence in the mocks (see writing/patterns.js).
@@ -14,9 +16,19 @@ const PATTERNS = {
 };
 for (const m of [test1, test2, test3, test4]) PATTERNS[m.id].split(' ').forEach((pattern, i) => { m.writing.sentences[i].pattern = pattern; });
 
+// The type of each interview question in the mocks (see speaking/patterns.js).
+const TYPES = {
+  m1: 'experience preference agree policy', m2: 'experience experience agree policy',
+  m3: 'experience experience preference policy', m4: 'experience experience agree policy',
+};
+
 export const MOCKS = [test1, test2, test3, test4];
-/** Single Writing tests and practice sets have the same shape as a mock, with fewer parts. */
-const known = new Map([...MOCKS, ...WRITING_TESTS, ...SENTENCE_SETS, ...EMAIL_SETS, ...DISCUSSION_SETS].map((m) => [m.id, m]));
+for (const m of MOCKS) m.speaking.interview.types = TYPES[m.id].split(' ');
+
+const SPOKEN = [...SPEAKING_TESTS, ...REPEAT_SETS, ...INTERVIEW_SETS];
+
+/** Single Writing and Speaking tests and practice sets have the same shape as a mock, with fewer parts. */
+const known = new Map([...MOCKS, ...WRITING_TESTS, ...SENTENCE_SETS, ...EMAIL_SETS, ...DISCUSSION_SETS, ...SPOKEN].map((m) => [m.id, m]));
 export const findMock = (id) => known.get(id);
 
 const listeningTasks = MOCKS.flatMap(({ listening: l }) => [...l.router, ...l.upper, ...l.lower]);
@@ -48,13 +60,13 @@ export function recordings() {
     ...listeningTasks.map((t) => ({
       file: audioFor.task(t.id), lines: t.intro ? [[NARRATOR, t.intro], ...t.lines] : t.lines, intro: Boolean(t.intro),
     })),
-    ...MOCKS.flatMap((m) => {
+    ...[...MOCKS, ...SPOKEN].flatMap((m) => {
       const { repeat, interview } = m.speaking;
       return [
-        { file: audioFor.repeatIntro(m), lines: [[NARRATOR, repeat.intro]] },
-        ...repeat.sentences.map(([text], i) => ({ file: audioFor.repeat(m, i), lines: [[repeat.voice, text]] })),
-        { file: audioFor.interviewIntro(m), lines: [[NARRATOR, interview.intro]] },
-        ...interview.questions.map((text, i) => ({ file: audioFor.interview(m, i), lines: [[interview.voice, text]] })),
+        ...(repeat ? [{ file: audioFor.repeatIntro(m), lines: [[NARRATOR, repeat.intro]] },
+          ...repeat.sentences.map(([text], i) => ({ file: audioFor.repeat(m, i), lines: [[repeat.voice, text]] }))] : []),
+        ...(interview ? [{ file: audioFor.interviewIntro(m), lines: [[NARRATOR, interview.intro]] },
+          ...interview.questions.map((text, i) => ({ file: audioFor.interview(m, i), lines: [[interview.voice, text]] }))] : []),
       ];
     }),
   ];

@@ -56,6 +56,7 @@ histories, and so do a laptop and a phone.
 | Full mocks | 4 tests with Reading, Listening, Writing and Speaking in the official order, 120 questions each. Every section can also be taken alone |
 | Timed Reading tests | 4 full sections, 50 questions and 30 minutes each, with a harder and an easier module 2. They are also the Reading sections of the mocks |
 | Writing | 3 timed Writing tests, 48 sentences sorted by 6 patterns, 7 emails by purpose, 8 discussion questions by type. The mix follows the official ETS practice sets |
+| Speaking | 3 timed Speaking tests, 40 sentences to repeat in 5 sets with feedback after each one, 20 interview questions sorted by 5 types. Lengths and types follow the official ETS practice sets |
 | Untimed Reading practice | 18 Complete the Words paragraphs, 3 daily life texts, 2 academic passages, 5 extended passages of 600 to 800 words |
 | Spelling notebook | The words you miss, plus 42 academic words that are often misspelled |
 | Guides and tips | An overview of each section, a guide for each of the 12 tasks and 8 Reading question types, sample answers at two levels, time management, reading speed, vocabulary |
