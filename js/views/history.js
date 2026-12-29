@@ -6,6 +6,8 @@ import { skillTable } from './results.js';
 import { mocks } from '../lib/mock-store.js';
 import { deleteAllClips } from '../lib/speech.js';
 import { mockTable } from './report.js';
+import { findMock } from '../content/mock/index.js';
+import { lastResult } from './writing-practice.js';
 import { progressOf } from '../lib/progress.js';
 import { progressSections } from './progress.js';
 
@@ -19,6 +21,8 @@ export function historyView() {
   const { sessions, groups, weak, progress } = overview();
   const el = h('div', { class: 'page' });
   const mockRecords = mocks();
+  const tests = mockRecords.filter((r) => !r.practice);
+  const practice = mockRecords.filter((r) => r.practice);
   if (!sessions.length && !mockRecords.length) {
     el.append(h('h1', {}, 'Progress'), h('p', { class: 'lead' }, 'After your first session, this page shows your results, how they develop, and what to work on next.'),
       h('p', { class: 'row' }, link('#/mock', 'Go to the full mock', 'button'), link('#/practice', 'Practice untimed', 'button quiet')));
@@ -39,8 +43,12 @@ export function historyView() {
   el.append(...[
     h('h1', {}, 'Progress'),
     ...progressSections(progress, mockRecords),
-    mockRecords.length > 0 && h('h2', {}, 'Full mocks and single sections'),
-    mockRecords.length > 0 && mockTable(mockRecords),
+    tests.length > 0 && h('h2', {}, 'Full mocks and single sections'),
+    tests.length > 0 && mockTable(tests),
+    practice.length > 0 && h('h2', {}, 'Writing practice'),
+    practice.length > 0 && h('div', { class: 'scroll-x' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['Date', 'Set', 'Result'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, practice.map((r) => h('tr', {}, h('td', {}, new Date(r.finishedAt).toLocaleDateString()), h('td', {}, link(`#/mock/${r.id}`, r.title)), h('td', {}, lastResult(findMock(r.mockId), [r]))))))),
     sessions.length > 0 && h('h2', {}, 'Reading in detail'),
     ...(!sessions.length ? [] : [
     h('h3', {}, 'All question types'),

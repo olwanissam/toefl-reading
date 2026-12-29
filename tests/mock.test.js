@@ -10,7 +10,7 @@ import { bandOf, overall, scoreMock, sentenceCorrect } from '../js/lib/mock-scor
 import { scoreRepeat } from '../js/lib/repeat.js';
 import { measure } from '../js/lib/speech.js';
 import { messageFor, readReview, requestFor } from '../js/lib/examiner.js';
-import { chipOrder } from '../js/views/writing.js';
+import { chipOrder } from '../js/views/builder.js';
 
 const MINUTE = 60_000;
 const [mock] = MOCKS;

@@ -161,13 +161,13 @@ export const SECTION_GUIDES = [
   },
   {
     id: 'build', section: 'Writing', group: 'Tasks', title: 'Build a Sentence', time: 'About 35 seconds for each sentence',
-    summary: 'Put words in order to make a reply. One of them is not needed.',
-    purpose: 'It tests word order and verb forms: indirect questions, relative clauses, passives, conditions and verbs that need a certain pattern.',
+    summary: 'Put words in order to make a reply. Sometimes one of them is not needed.',
+    purpose: 'It tests word order and verb forms. In the three official ETS practice sets, 16 of the 30 answers are questions, such as “Have you chosen a seat yet?”. The others are mostly negative statements and statements that contain a question. Only 9 of the 30 have a spare word.',
     steps: [
       'Read the line that your sentence replies to. It tells you the meaning and usually the tense.',
       'Find the main verb and its subject. They are the skeleton.',
       'Attach the small groups: a verb with its preposition, a noun with its description.',
-      'Look for the extra word. It is often a second form of a verb, such as was next to were.',
+      'Count the places. If there is one word more than places, look for the spare one. It is often a verb that the sentence does not need, such as was, does or did.',
       'Read the whole sentence once in your head, from the first word to the full stop.',
     ],
     traps: [
@@ -182,6 +182,10 @@ export const SECTION_GUIDES = [
       explanation: 'After “I am not sure”, the question becomes a statement: subject first (it), then the verb (opens). “Is” would belong to a direct question or to “is open”.',
     },
     extra: { title: 'Patterns to know by heart', rows: [
+      ['Direct question', 'When does the class begin? Did you call your sister yet?'],
+      ['Negative statement', 'I haven’t seen the new building yet. I have no plans for tonight.'],
+      ['Question inside a statement', 'He asked where he could park his car.'],
+      ['Description', 'The neighbors who live above us are very quiet.'],
       ['Indirect question', 'Could you tell me when the lecture starts?'],
       ['Verb + person + to', 'She asked me to send it again.'],
       ['Suggest, recommend', 'He suggested that I speak to the adviser.'],

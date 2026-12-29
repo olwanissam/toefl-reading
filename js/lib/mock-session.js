@@ -28,12 +28,15 @@ export function startMock(mock, sections, now) {
   return {
     id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     mockId: mock.id, title: mock.title, sections, at: 0, startedAt: now, done: {},
-    section: sections[0] === 'reading' ? { name: 'reading' } : newSection(sections[0]),
+    section: sections[0] === 'reading' ? { name: 'reading' } : { ...newSection(sections[0]), ...(mock.practice && { parts: writingParts(mock) }) },
   };
 }
 
 const newSection = (name) => ({ name, status: 'intro', index: 0, position: 0, responses: {}, used: {}, warned: [] });
-export const partOf = (s) => PARTS[s.name][s.index];
+/** A practice set has only some of the three Writing parts. */
+const writingParts = ({ writing }) => PARTS.writing.filter((part) => (part === 'build' ? writing.sentences : writing[part]));
+const partsOf = (s) => s.parts ?? PARTS[s.name];
+export const partOf = (s) => partsOf(s)[s.index];
 
 export function beginPart(s, now) {
   s.status = 'running';
@@ -55,7 +58,7 @@ export function endPart(s, at, mock) {
     const marks = listeningMarks(mock.listening.router.map((t) => t.id), s.responses);
     s.route = marks.filter((m) => m.correct).length / marks.length >= UPPER_ROUTE_FROM ? 'upper' : 'lower';
   }
-  if (s.index === PARTS[s.name].length - 1) {
+  if (s.index === partsOf(s).length - 1) {
     s.status = 'done';
     return;
   }

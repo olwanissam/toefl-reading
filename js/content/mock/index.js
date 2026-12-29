@@ -2,9 +2,22 @@ import test1 from './test1.js';
 import test2 from './test2.js';
 import test3 from './test3.js';
 import test4 from './test4.js';
+import { WRITING_TESTS } from '../writing/tests.js';
+import { DISCUSSION_SETS, EMAIL_SETS, SENTENCE_SETS } from '../writing/patterns.js';
+
+// The grammar pattern of each sentence in the mocks (see writing/patterns.js).
+const PATTERNS = {
+  m1: 'relative indirect other other other other indirect other relative other',
+  m2: 'relative reported other other other other reported other reported other',
+  m3: 'relative reported other other other relative other other other reported',
+  m4: 'relative other indirect other other other other other other other',
+};
+for (const m of [test1, test2, test3, test4]) PATTERNS[m.id].split(' ').forEach((pattern, i) => { m.writing.sentences[i].pattern = pattern; });
 
 export const MOCKS = [test1, test2, test3, test4];
-export const findMock = (id) => MOCKS.find((m) => m.id === id);
+/** Single Writing tests and practice sets have the same shape as a mock, with fewer parts. */
+const known = new Map([...MOCKS, ...WRITING_TESTS, ...SENTENCE_SETS, ...EMAIL_SETS, ...DISCUSSION_SETS].map((m) => [m.id, m]));
+export const findMock = (id) => known.get(id);
 
 const listeningTasks = MOCKS.flatMap(({ listening: l }) => [...l.router, ...l.upper, ...l.lower]);
 const byId = new Map(listeningTasks.map((t) => [t.id, t]));

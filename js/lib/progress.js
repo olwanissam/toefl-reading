@@ -6,6 +6,7 @@ import { bySkill, estimate, markTasks, weakest } from './scoring.js';
 import { listeningMarks } from './mock-session.js';
 import { EXAMINED, overall, scoreMock, sentenceCorrect } from './mock-scoring.js';
 import { scoreRepeat } from './repeat.js';
+import { PATTERN_NAMES } from '../content/writing/patterns.js';
 
 // What each task is worth on the 0-30 scale of its section, from the number of points it supplies.
 // Listening varies with the route, so it uses the middle of the ETS ranges.
@@ -51,7 +52,8 @@ function collect(history, mocks) {
       }
     }
     if (writing) {
-      add('build', record, mock.writing.sentences.filter((s, i) => sentenceCorrect(s, writing.build?.[i])).length, mock.writing.sentences.length);
+      const marks = (mock.writing.sentences ?? []).map((s, i) => ({ pattern: s.pattern, correct: sentenceCorrect(s, writing.build?.[i]) }));
+      add('build', record, marks.filter((m) => m.correct).length, marks.length, { marks });
       for (const key of EXAMINED.writing) if (record.reviews?.[key]) add(key, record, record.reviews[key].score, 5, { reviews: [record.reviews[key]] });
     }
     if (speaking && !speaking.skipped && Object.keys(speaking.clips ?? {}).length) {
@@ -98,7 +100,22 @@ const FINDINGS = {
   conversation: () => ({ why: 'You missed what the speakers mean or decide.', todo: 'Play your mistakes again without the transcript, and write down the problem and the final decision.' }),
   announcement: () => ({ why: 'You missed purposes or practical details.', todo: 'Play your mistakes again and note only three things: what changed, when, and what to do.' }),
   talk: () => ({ why: 'You missed ideas or examples in the talks.', todo: 'Play a talk again and make two columns, idea and example. Then answer its questions from your notes.' }),
-  build: () => ({ why: 'Some of your sentences had the wrong order or used the extra word.', todo: 'Read the note under each wrong sentence in your report, and learn the patterns in the guide.' }),
+  build(results) {
+    const patterns = new Map();
+    for (const { pattern, correct: right } of recent(results, 6).flatMap((r) => r.marks)) {
+      const entry = patterns.get(pattern) ?? { pattern, right: 0, total: 0 };
+      entry.total += 1;
+      if (right) entry.right += 1;
+      patterns.set(pattern, entry);
+    }
+    const low = [...patterns.values()].filter((p) => p.right < p.total).sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total)[0];
+    const set = low.pattern !== 'other';
+    return {
+      why: `Your weakest pattern is “${PATTERN_NAMES[low.pattern]}”: ${low.right} of ${low.total} correct.`,
+      todo: set ? 'Do the practice set for this pattern, and read the note after each sentence.' : 'Read the note under each wrong sentence in your report, and learn the patterns in the guide.',
+      to: set ? [`#/writing/wb-${low.pattern}`, 'Practice this pattern'] : ['#/writing', 'Practice sentences'],
+    };
+  },
   repeat(results) {
     const scores = recent(results).map((r) => r.scores);
     const mean = (from, to) => { const all = scores.flatMap((s) => s.slice(from, to)); return all.reduce((a, b) => a + b, 0) / all.length; };
@@ -107,7 +124,9 @@ const FINDINGS = {
       ? { why: `The long sentences are the problem: ${long.toFixed(1)} of 5 on average, and ${short.toFixed(1)} for the short ones.`, todo: 'Repeat sentences of 12 to 18 words every day, in groups of three to five words.' }
       : { why: 'You lose words in short and long sentences alike.', todo: 'Listen for the meaning and repeat at once. Take care with small words and with endings such as -s and -ed.' };
   },
-  email: examined, discussion: examined, interview: examined,
+  email: (results) => ({ ...examined(results), to: ['#/writing', 'Practice emails'] }),
+  discussion: (results) => ({ ...examined(results), to: ['#/writing', 'Practice posts'] }),
+  interview: examined,
 };
 
 function examined(results) {

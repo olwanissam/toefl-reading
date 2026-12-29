@@ -1,7 +1,8 @@
 // The top of the Progress page: what to work on next, scores over time, and tasks over time.
 import { h, link, percent, plural } from '../lib/dom.js';
 import { SECTION_NAMES } from '../lib/mock-session.js';
-import { MOCKS } from '../content/mock/index.js';
+import { reviewsDue } from '../lib/mock-scoring.js';
+import { findMock, MOCKS } from '../content/mock/index.js';
 import { scoreChart } from './chart.js';
 
 const points = (n) => (n < 1.5 ? 'about 1 point' : `about ${Math.round(n)} points`);
@@ -26,8 +27,8 @@ function change(results) {
 export function progressSections({ tasks, focus, sections, totals, corrections }, mockRecords) {
   const measured = Object.entries(sections).filter(([, scores]) => scores.length);
   const missing = Object.entries(sections).filter(([, scores]) => !scores.length).map(([key]) => SECTION_NAMES[key]);
-  const waiting = mockRecords.find((r) => Object.keys(r.reviews ?? {}).length < 6 && ((r.done.writing && !(r.reviews?.email && r.reviews?.discussion))
-    || (Object.keys(r.done.speaking?.clips ?? {}).length > 0 && ![1, 2, 3, 4].every((n) => r.reviews?.[`interview${n}`]))));
+  const waiting = mockRecords.find((r) => findMock(r.mockId) && reviewsDue(r, findMock(r.mockId))
+    .some((key) => !key.startsWith('interview') || Object.keys(r.done.speaking.clips ?? {}).length > 0));
   const fresh = MOCKS.find((m) => !mockRecords.some((r) => r.mockId === m.id));
   const latest = totals.at(-1);
   return [

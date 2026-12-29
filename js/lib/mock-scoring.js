@@ -31,10 +31,22 @@ export const EXAMINED = {
   speaking: ['interview1', 'interview2', 'interview3', 'interview4'],
 };
 
+/** The answers of a record that still have no mark. */
+export const reviewsDue = (record, mock) => record.sections
+  .flatMap((s) => (record.done[s] && !record.done[s].skipped ? EXAMINED[s] ?? [] : []))
+  .filter((key) => !record.reviews?.[key] && (key.startsWith('interview') || mock.writing[key]));
+
+/** A whole sentence as text, with a capital letter and correct spacing. */
+export function fullSentence({ before, after }, words) {
+  const text = [before, ...words].filter(Boolean).join(' ') + (/^\w/.test(after) ? ' ' : '') + after;
+  return text[0].toUpperCase() + text.slice(1);
+}
+
 const spoken = (clip) => clip?.transcript !== undefined;
 
 /** One entry per section taken: a result, or { section, waiting } when something is not marked yet. */
 export function scoreMock(record, mock) {
+  if (mock.practice) return [{ section: 'writing', waiting: 'Practice' }];
   return record.sections.map((section) => {
     const data = record.done[section];
     if (!data) return { section, waiting: 'Not taken' };

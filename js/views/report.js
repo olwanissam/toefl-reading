@@ -6,7 +6,7 @@ import { displayOrder } from '../lib/options.js';
 import { markTasks } from '../lib/scoring.js';
 import { audioFor, findMock, LISTENING_NAMES } from '../content/mock/index.js';
 import { listeningMarks, SECTION_NAMES } from '../lib/mock-session.js';
-import { cefr, EXAMINED, overall, scoreMock, sentenceCorrect, sentenceOf } from '../lib/mock-scoring.js';
+import { cefr, EXAMINED, fullSentence, overall, reviewsDue as due, scoreMock, sentenceCorrect, sentenceOf } from '../lib/mock-scoring.js';
 import { scoreRepeat } from '../lib/repeat.js';
 import { countWords, examine, examinerKey, pacePerMinute } from '../lib/examiner.js';
 import { findMockRecord, updateMock } from '../lib/mock-store.js';
@@ -35,7 +35,7 @@ export function mockTable(records) {
     }))));
 }
 
-const reviewsDue = (record) => record.sections.flatMap((s) => (record.done[s] && !record.done[s].skipped ? EXAMINED[s] ?? [] : [])).filter((key) => !record.reviews[key]);
+const reviewsDue = (record) => due(record, findMock(record.mockId));
 const spokenKeys = (record) => Object.keys(record.done.speaking?.clips ?? {});
 const unheard = (record) => spokenKeys(record).filter((key) => record.done.speaking.clips[key].transcript === undefined);
 const dataFor = (record, key) => (key.startsWith('interview') ? record.done.speaking : record.done.writing);
@@ -146,7 +146,8 @@ export function reportView(id) {
       }
     }
     if (writing) {
-      add('Build a Sentence', mock.writing.sentences.filter((s, i) => sentenceCorrect(s, writing.build[i])).length, 10, 'writing', 'build');
+      const { sentences } = mock.writing;
+      if (sentences) add('Build a Sentence', sentences.filter((s, i) => sentenceCorrect(s, writing.build[i])).length, sentences.length, 'writing', 'build');
       if (record.reviews.email) add('Write an Email', record.reviews.email.score, 5, 'writing', 'email');
       if (record.reviews.discussion) add('Write for an Academic Discussion', record.reviews.discussion.score, 5, 'writing', 'discussion');
     }
@@ -168,17 +169,17 @@ export function reportView(id) {
         h('div', {}, h('dt', {}, 'Estimated overall band'), h('dd', {}, total ? show(total.band) : '–', h('small', {}, ' / 6'))),
         h('div', {}, h('dt', {}, 'Estimated total'), h('dd', {}, total ? String(total.total) : '–', h('small', {}, ' / 120'))),
         h('div', {}, h('dt', {}, 'CEFR level'), h('dd', {}, total ? cefr(total.band) : '–'))),
-      h('div', { class: 'scroll-x' }, h('table', {},
+      !mock.practice && h('div', { class: 'scroll-x' }, h('table', {},
         h('thead', {}, h('tr', {}, ['Section', 'Band', '0–30', 'CEFR', 'Points', 'Time used'].map((t) => h('th', { scope: 'col' }, t)))),
         h('tbody', {}, scores.map((s) => h('tr', {}, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'text-button', onclick: () => goTo(s.section) }, SECTION_NAMES[s.section])),
           s.waiting ? h('td', { colspan: '4' }, s.waiting) : [show(s.band), s.scaled, cefr(s.band), `${s.points} / ${s.max}`].map((v) => h('td', {}, String(v))),
           h('td', {}, record.done[s.section]?.timeUsed ? clock(record.done[s.section].timeUsed, Math.round) : '–')))))),
-      h('h2', {}, 'By task, weakest first'),
-      h('ul', { class: 'skills' }, rows.map((r, i) => h('li', { class: i === 0 && r.points < r.max ? 'weak' : '' },
-        h('span', { class: 'skill-name' }, h('button', { type: 'button', class: 'text-button', onclick: () => goTo(r.target) }, r.name), i === 0 && r.points < r.max && [h('span', { class: 'badge warn' }, 'Focus here'), ' ', link(`#/guides/${r.guide}`, 'Read the guide')]),
+      rows.length > 0 && h('h2', {}, mock.practice ? 'Result' : 'By task, weakest first'),
+      h('ul', { class: 'skills' }, rows.map((r, i) => h('li', { class: !mock.practice && i === 0 && r.points < r.max ? 'weak' : '' },
+        h('span', { class: 'skill-name' }, h('button', { type: 'button', class: 'text-button', onclick: () => goTo(r.target) }, r.name), !mock.practice && i === 0 && r.points < r.max && [h('span', { class: 'badge warn' }, 'Focus here'), ' ', link(`#/guides/${r.guide}`, 'Read the guide')]),
         h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: `width:${percent(r.points, r.max)}%` })),
         h('span', { class: 'share' }, `${r.points} of ${r.max}`)))),
-      h('details', {}, h('summary', {}, 'How the scores are estimated'),
+      !mock.practice && h('details', {}, h('summary', {}, 'How the scores are estimated'),
         h('p', {}, 'Points are counted as ETS counts them: 1 for each Reading, Listening and sentence item, and 0 to 5 for each text and spoken answer. ETS does not publish how points become a score from 0 to 30, because that depends on how hard each test is. Here it is the share of points times 30. Bands come from the ETS table, and the overall band is the average of the four, rounded to the nearest half.'),
         h('p', {}, 'The examiner follows the ETS scoring guides, but it is not the ETS scoring engine, and a mark can be one point off. It reads a transcript of your speech, so it cannot judge pronunciation or intonation, which count in the real test. If the software often misunderstands you, treat that as a hint about clarity.'),
         h('p', {}, 'Source: ', outside(SOURCES.overview), ', tables 1 to 3.')),
@@ -248,23 +249,24 @@ export function reportView(id) {
 
   function writingDetail() {
     const { build, email, discussion } = record.done.writing;
+    const { sentences } = mock.writing;
     return [
-      h('h3', {}, 'Build a Sentence'),
-      h('ol', { class: 'built' }, mock.writing.sentences.map((s, i) => {
+      sentences && [h('h3', {}, 'Build a Sentence'),
+      h('ol', { class: 'built' }, sentences.map((s, i) => {
         const right = sentenceCorrect(s, build[i]);
-        const full = (words) => `${s.before} ${words.join(' ')}${s.after}`;
+        const full = (words) => fullSentence(s, words);
         const own = sentenceOf(s, (build[i] ?? []).filter((v) => v !== null));
         return h('li', {}, h('p', { class: 'task-name' }, s.context), h('p', {}, h('ins', {}, full(s.chips)), ' ', h('span', { class: `badge ${right ? 'strong' : 'weak'}` }, right ? 'Correct' : 'Wrong')),
-          !right && h('p', {}, 'You built: ', own.length ? h('del', {}, full(own)) : 'nothing'), !right && h('p', { class: 'note' }, s.note, ` The extra word was “${s.extra}”.`));
-      })),
-      h('h3', {}, 'Write an Email'),
+          !right && h('p', {}, 'You built: ', own.length ? h('del', {}, full(own)) : 'nothing'), !right && h('p', { class: 'note' }, s.note, s.extra && ` The spare word was “${s.extra}”.`));
+      }))],
+      mock.writing.email && [h('h3', {}, 'Write an Email'),
       h('details', {}, h('summary', {}, 'Show the task'), emailTask(mock.writing.email)),
       h('p', { class: 'text own' }, email || 'You did not write anything.'), h('p', { class: 'task-name' }, `${countWords(email)} words`),
-      block('email', () => reviewOf('email')),
-      h('h3', {}, 'Write for an Academic Discussion'),
+      block('email', () => reviewOf('email'))],
+      mock.writing.discussion && [h('h3', {}, 'Write for an Academic Discussion'),
       h('details', {}, h('summary', {}, 'Show the task'), discussionTask(mock.writing.discussion)),
       h('p', { class: 'text own' }, discussion || 'You did not write anything.'), h('p', { class: 'task-name' }, `${countWords(discussion)} words`),
-      block('discussion', () => reviewOf('discussion')),
+      block('discussion', () => reviewOf('discussion'))],
     ];
   }
 
@@ -317,9 +319,9 @@ export function reportView(id) {
   drawTop();
   say();
   const el = h('div', { class: 'page' },
-    h('p', { class: 'task-name' }, `${record.sections.length === 4 ? 'Full mock' : `${SECTION_NAMES[record.sections[0]]} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
+    h('p', { class: 'task-name' }, `${mock.practice ? 'Writing practice' : record.sections.length === 4 ? 'Full mock' : `${SECTION_NAMES[record.sections[0]]} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
     h('h1', {}, record.title), status, top, h('h2', {}, 'Answers and feedback'), [...sections.values()],
-    h('p', { class: 'row' }, link('#/history', 'See your history', 'button quiet'), link('#/mock', 'Back to the mock tests', 'button')));
+    h('p', { class: 'row' }, link('#/history', 'See your progress', 'button quiet'), mock.speaking ? link('#/mock', 'Back to the mock tests', 'button') : link('#/writing', 'Back to Writing', 'button')));
   if (unheard(record).length || (reviewsDue(record).length && examinerKey())) process();
   return { title: 'Mock result', el, dispose: () => { gone = true; urls.forEach((u) => URL.revokeObjectURL(u)); } };
 }

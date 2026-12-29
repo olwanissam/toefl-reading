@@ -1,14 +1,8 @@
 // Writing: ten Build a Sentence items, then an email, then a post in a class discussion.
 import { ask, h, plural } from '../lib/dom.js';
-import { displayOrder } from '../lib/options.js';
 import { countWords } from '../lib/examiner.js';
 import { partOf } from '../lib/mock-session.js';
-
-/** The chips of an item in their screen order. The extra word has the last index. */
-export const chipOrder = (mock, i) => {
-  const item = mock.writing.sentences[i];
-  return displayOrder({ id: `${mock.id}s${i + 1}`, options: [...item.chips, item.extra] });
-};
+import { sentenceBoard } from './builder.js';
 
 export function writingSection(context) {
   return partOf(context.session) === 'build' ? buildPart(context) : textPart(context);
@@ -22,7 +16,6 @@ function buildPart({ session, mock, commit, finishPart, host }) {
   function draw(focusOn) {
     const i = session.position;
     const item = items[i];
-    const words = [...item.chips, item.extra];
     const answer = session.build[i] ?? item.chips.map(() => null);
     const put = (slot, value, target) => {
       const changed = answer.map((v, k) => (k === slot ? value : v));
@@ -40,17 +33,7 @@ function buildPart({ session, mock, commit, finishPart, host }) {
     root.replaceChildren(
       h('div', { class: 'where' }, h('p', {}, h('b', {}, `Sentence ${i + 1}`), ` of ${items.length}`), h('p', { class: 'task-name' }, 'Build a Sentence')),
       h('div', { class: 'question-pane narrow' },
-        h('h1', { class: 'prompt', tabindex: '-1' }, 'Make an appropriate sentence. One word or phrase is not needed.'),
-        h('p', { class: 'said' }, item.context),
-        h('p', { class: 'slots' }, h('span', {}, item.before), answer.map((v, slot) => (v === null
-          ? h('span', { class: 'slot', role: 'img', 'aria-label': `empty place ${slot + 1}` })
-          : h('button', { type: 'button', class: 'chip placed', 'data-chip': v, 'aria-label': `${words[v]}, remove`, onclick: () => put(slot, null, `.bank [data-chip="${v}"]`) }, words[v]))),
-        h('span', {}, item.after)),
-        h('div', { class: 'bank', role: 'group', 'aria-label': 'Words to use' }, chipOrder(mock, i).map((v) => h('button', {
-          type: 'button', class: 'chip', 'data-chip': v, disabled: answer.includes(v) || full,
-          onclick: () => put(answer.indexOf(null), v, '.bank .chip:not(:disabled), .controls .button:not(.quiet)'),
-        }, words[v]))),
-        h('p', { class: 'hint' }, 'Select a word to put it in the next empty place. Select a placed word to take it back.'),
+        sentenceBoard({ mock, index: i, answer, put }),
         h('div', { class: 'controls' },
           h('button', { type: 'button', class: 'button quiet', disabled: answer.every((v) => v === null), onclick: () => { if (commit(() => { delete session.build[i]; })) draw(); } }, 'Clear'),
           next)));

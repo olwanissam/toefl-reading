@@ -52,7 +52,7 @@ function leaveSection(state, mock) {
 
 function file(state) {
   const { id, mockId, title, sections, done, startedAt } = state;
-  addMock({ id, mockId, title, sections, done, startedAt, finishedAt: Date.now(), reviews: {} });
+  addMock({ id, mockId, title, sections, done, startedAt, finishedAt: Date.now(), reviews: {}, ...(findMock(mockId).practice && { practice: true }) });
   remove(KEY);
   closeMicrophone();
   return id;
@@ -127,7 +127,7 @@ function introView() {
 const DIRECTIONS = {
   reading: ['Fifty questions in two modules. You can move freely inside a module, but not back to module 1.'],
   listening: ['Each recording plays once, and the questions appear after it. Answer each question to go on. You cannot go back.', 'Stage 1 has 31 questions in 18 minutes. Stage 2 has 16 questions in 7 or 11 minutes. The clock includes the recordings.', 'Put your headphones on now.'],
-  writing: ['First build ten sentences, in 6 minutes. Each one has a word or phrase that is not needed.', 'Then write an email in 7 minutes and a discussion post in 10 minutes. There is no spelling check, so leave a minute to read your text again.'],
+  writing: ['First build ten sentences, in 6 minutes. Some have a word or phrase that is not needed.', 'Then write an email in 7 minutes and a discussion post in 10 minutes. There is no spelling check, so leave a minute to read your text again.'],
   speaking: ['First repeat seven sentences exactly as you hear them. Then answer four interview questions, with 45 seconds for each.', 'Start speaking right after the tone. There is no time to prepare, and nothing plays twice.', 'Your recordings stay in this browser.'],
 };
 
@@ -150,16 +150,17 @@ function directionsView(state, mock) {
   };
   const el = h('div', { class: 'page' });
   const quit = async () => {
-    if (!await ask(el, { title: 'Quit this mock?', text: 'Everything from this mock will be deleted, except a finished Reading section, which stays in your history.', yes: 'Quit and delete', danger: true })) return;
+    if (!await ask(el, { title: 'Quit this test?', text: 'Everything from this test will be deleted, except a finished Reading section, which stays in your history.', yes: 'Quit and delete', danger: true })) return;
     deleteClips(state.id).catch(() => {});
     remove(KEY);
-    refresh();
+    if (mock.speaking) refresh();
+    else location.hash = '#/writing';
   };
   el.append(
     h('p', { class: 'task-name' }, state.sections.length > 1 ? `${state.title}, section ${state.at + 1} of ${state.sections.length}` : state.title),
     h('h1', {}, SECTION_NAMES[name]),
-    ...DIRECTIONS[name].map((t) => h('p', {}, t)),
-    h('p', { class: 'row' }, h('button', { type: 'button', class: 'button', onclick: go }, `Start ${SECTION_NAMES[name]}`), h('button', { type: 'button', class: 'text-button', onclick: quit }, 'Quit this mock')),
+    ...(mock.directions ?? DIRECTIONS[name]).map((t) => h('p', {}, t)),
+    h('p', { class: 'row' }, h('button', { type: 'button', class: 'button', onclick: go }, `Start ${SECTION_NAMES[name]}`), h('button', { type: 'button', class: 'text-button', onclick: quit }, 'Quit this test')),
     h('p', { class: 'note' }, 'The clock starts when you press the button.'));
   return { title: SECTION_NAMES[name], el, focus: () => el.querySelector('.button').focus() };
 }
@@ -195,7 +196,7 @@ function runView(state, mock) {
   const skipSection = () => { if (commit(() => { session.skipped = true; session.status = 'done'; })) draw(); };
 
   async function quit() {
-    const yes = await ask(host, { title: 'Quit this mock?', text: 'Your answers will be deleted and no result will be saved. A finished Reading section stays in your history.', yes: 'Quit and delete', danger: true });
+    const yes = await ask(host, { title: 'Quit this test?', text: 'Your answers will be deleted and no result will be saved. A finished Reading section stays in your history.', yes: 'Quit and delete', danger: true });
     if (!yes || left) return;
     left = true;
     remove(KEY);

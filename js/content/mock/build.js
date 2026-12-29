@@ -18,7 +18,7 @@ export const conversation = recording('conversation');
 export const announcement = recording('announcement');
 export const talk = recording('talk');
 
-/** Build a Sentence. `chips` are in the right order; `extra` is a word that is not needed. */
+/** Build a Sentence. `chips` are in the right order; `extra` is a word that is not needed, or null. */
 export const build = (context, before, chips, after, extra, note) => ({ context, before, chips, after, extra, note });
 
 /** Give every task and question a stable id, such as l1a3.q1. */
