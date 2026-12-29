@@ -5,6 +5,7 @@ import { startPractice, toRecord } from '../lib/session.js';
 import { markTasks } from '../lib/scoring.js';
 import { recordMisses } from '../lib/spelling.js';
 import { PRACTICE, itemsOf, partsOf } from '../content/index.js';
+import { OFFICIAL_READING, READING_SETS, TEXT_SETS, TYPE_SETS } from '../content/reading-types.js';
 import { createPlayer } from './player.js';
 
 const KEY = 'practice';
@@ -31,12 +32,61 @@ function wordSets(done) {
   ];
 }
 
+const questionsIn = (set) => set.tasks.flatMap(itemsOf).length;
+const isSet = (record, set) => record.mode === 'practice' && record.taskIds.join() === set.tasks.map((t) => t.id).join();
+
+/** The last result of a set, such as “7 of 9”, or null. The history has the newest record first. */
+function lastOf(set) {
+  const record = history().find((r) => isSet(r, set));
+  if (!record) return null;
+  const marks = markTasks(record.taskIds, record.responses);
+  return `${marks.filter((m) => m.correct).length} of ${marks.length}`;
+}
+
+/** Practice sorted by question type and by kind of text, shown on the Reading page. */
+export function readingSets() {
+  const list = (sets) => h('ul', { class: 'set-list' }, sets.map((set) => {
+    const last = lastOf(set);
+    return h('li', {}, h('a', { class: 'set', href: `#/practice/${set.id}` },
+      h('b', {}, set.title), h('span', {}, `${plural(questionsIn(set), 'question')}, seen in ${set.official}`, last && h('span', { class: 'done' }, ` ✓ ${last}`))));
+  }));
+  return [
+    h('h2', {}, 'Practice by question type'),
+    h('p', {}, `Untimed, with an explanation after every answer. The numbers show how often a type appears in the ${OFFICIAL_READING.questions} multiple-choice questions of three official ETS practice sets. Factual detail is by far the most common.`),
+    list(TYPE_SETS),
+    h('h2', {}, 'Practice by kind of everyday text'),
+    h('p', {}, `The numbers show how many of the ${OFFICIAL_READING.dailyTexts} everyday texts in the official sets are of each kind. `, link('#/guides/daily', 'Read the guide')),
+    list(TEXT_SETS),
+    h('h2', {}, 'Complete the Words and whole passages'),
+    h('p', {}, `These words are 30 of the 50 questions in the test. There are ${PRACTICE.words.length} practice paragraphs, and also longer passages with mixed questions. `, link('#/practice', 'Go to the texts')),
+  ];
+}
+
+/** One set by type: its rule, then the start button. */
+export function practiceSetView(id) {
+  const set = READING_SETS.find((s) => s.id === id);
+  if (!set) return practiceView();
+  const saved = load(KEY, null);
+  const same = saved && isSet(saved, set);
+  const last = lastOf(set);
+  const start = h('button', { type: 'button', class: same ? 'button quiet' : 'button', onclick: () => begin(set.title, set.tasks) }, same ? 'Start again' : 'Start');
+  const el = h('div', { class: 'page' },
+    h('p', {}, link('#/test', 'Back to Reading')),
+    h('h1', {}, set.title, ' ', h('span', { class: 'badge' }, 'Untimed')),
+    h('p', { class: 'lead' }, set.rule),
+    h('p', {}, `${plural(questionsIn(set), 'question')} on ${plural(set.tasks.length, 'short text')}, with an explanation after every answer. `, link(`#/guides/${set.guide}`, 'Read the guide')),
+    last && h('p', {}, 'Last result: ', h('b', {}, last), '.'),
+    saved && !same && h('p', { class: 'note' }, 'You have an unfinished set, ', h('b', {}, saved.title), '. Starting this one deletes it. ', link('#/practice/run', 'Continue the old one')),
+    h('p', { class: 'row' }, same && link('#/practice/run', 'Continue', 'button'), start));
+  return { title: set.title, el };
+}
+
 export function practiceView() {
   const saved = load(KEY, null);
   const done = new Set(history().flatMap((r) => r.taskIds));
   const el = h('div', { class: 'page' },
     h('h1', {}, 'Practice ', h('span', { class: 'badge' }, 'Untimed')),
-    h('p', { class: 'lead' }, 'No clock. Check each answer and read the explanation before you move on. None of these texts appear in the timed tests.'),
+    h('p', { class: 'lead' }, 'No clock. Check each answer and read the explanation before you move on. None of these texts appear in the timed tests. ', link('#/test', 'Practice by question type'), ' is on the Reading page.'),
     saved && h('div', { class: 'card resume' },
       h('p', {}, 'You have an unfinished set: ', h('b', {}, saved.title), '.'), link('#/practice/run', 'Continue', 'button')),
     GROUPS.map(([key, title, text, guide]) => h('section', {},
@@ -54,6 +104,7 @@ export function practiceView() {
 export function practiceRunView() {
   const session = load(KEY, null);
   if (!session) return practiceView();
+  const byType = READING_SETS.some((set) => isSet(session, set));
   const host = h('div', { class: 'exam-host' });
 
   function finish() {
@@ -80,7 +131,7 @@ export function practiceRunView() {
     top: h('div', { class: 'exam-bar practice' },
       h('p', { class: 'exam-title' }, session.title),
       h('p', { class: 'badge' }, 'Untimed practice'),
-      link('#/practice', 'Leave (saved)', 'text-button')),
+      link(byType ? '#/test' : '#/practice', 'Leave (saved)', 'text-button')),
   });
   host.append(player.el);
   return { title: session.title, el: host, exam: true, focus: player.focus, dispose: player.dispose };

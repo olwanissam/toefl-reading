@@ -25,3 +25,6 @@ export const passage = (id, title, topic, paragraphs, questions) =>
   ({ id, task: 'academic', title, topic, paragraphs, questions: withIds(id, questions) });
 export const longPassage = (id, title, topic, paragraphs, questions) =>
   ({ ...passage(id, title, topic, paragraphs, questions), task: 'long' });
+/** A short academic text of one to three paragraphs, for practice of a single question type. */
+export const excerpt = (id, title, topic, paragraphs, questions) =>
+  ({ ...passage(id, title, topic, paragraphs, questions), short: true });

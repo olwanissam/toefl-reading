@@ -6,6 +6,8 @@ import { activeModule, advance, endModule, remaining, startModule2, startTimed, 
 import { markTasks } from '../lib/scoring.js';
 import { recordMisses } from '../lib/spelling.js';
 import { FORMS, partsOf } from '../content/index.js';
+import { MOCKS } from '../content/mock/index.js';
+import { readingSets } from './practice.js';
 import { createPlayer } from './player.js';
 import { belongsToMock } from './mock.js';
 
@@ -35,21 +37,30 @@ export function timedView() {
 
 function introView() {
   const taken = history().filter((r) => r.mode === 'timed');
+  const unfinished = load('practice', null);
+  const usedBy = (form) => {
+    const mock = MOCKS.find((m) => m.readingForm === form.id);
+    return mock ? `It is also the Reading section of ${mock.title.toLowerCase()}.` : 'It is not part of any full mock.';
+  };
   const start = (form) => {
     save(KEY, startTimed(form, Date.now()));
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
   const el = h('div', { class: 'page' },
-    h('h1', {}, 'Timed test'),
-    h('p', { class: 'lead' }, 'The full Reading section: 50 questions in 30 minutes. The clock cannot be paused, and it keeps running if you close the page.'),
+    h('h1', {}, 'Reading'),
+    h('p', { class: 'lead' }, 'Full timed Reading tests, and practice for each type of question that appears in the official ETS practice tests.'),
+    unfinished && h('div', { class: 'card resume' }, h('p', {}, 'You have an unfinished practice set: ', h('b', {}, unfinished.title), '.'), link('#/practice/run', 'Continue', 'button')),
+    h('h2', {}, 'Timed Reading tests'),
+    h('p', {}, 'The full Reading section: 50 questions in 30 minutes. The clock cannot be paused, and it keeps running if you close the page.'),
     h('div', { class: 'cards' }, FORMS.map((form) => {
       const count = taken.filter((r) => r.formId === form.id).length;
       return h('div', { class: 'card' },
-        h('h2', {}, form.title),
-        h('p', {}, count ? `Taken ${count === 1 ? 'once' : `${count} times`}. You may remember some answers.` : 'Not taken yet.'),
+        h('h3', {}, form.title),
+        h('p', {}, count ? `Taken ${count === 1 ? 'once' : `${count} times`}. You may remember some answers.` : 'Not taken yet.', ' ', usedBy(form)),
         h('button', { type: 'button', class: 'button', onclick: () => start(form) }, `Start ${form.title.toLowerCase()}`));
     })),
-    h('h2', {}, 'What you will get'),
+    readingSets(),
+    h('h2', {}, 'What you get in a timed test'),
     h('div', { class: 'scroll-x' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Part', 'Texts', 'Questions', 'Time'].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', {},
@@ -72,9 +83,8 @@ function introView() {
         h('li', {}, 'The official total includes some questions that do not count, and does not say which. Here all 50 count.')),
       h('p', {}, 'Sources: ', [SOURCES.specs, SOURCES.overview, SOURCES.content].flatMap(([name, url], i) =>
         [i ? '; ' : '', h('a', { href: url, target: '_blank', rel: 'noopener' }, name)]), '.')),
-    h('h2', {}, 'Keyboard'), keyboardHelp(),
-    h('p', {}, 'Not ready for the clock? ', link('#/practice', 'Practice without a time limit'), '.'));
-  return { title: 'Timed test', el };
+    h('h2', {}, 'Keyboard'), keyboardHelp());
+  return { title: 'Reading', el };
 }
 
 export const keyboardHelp = () => h('dl', { class: 'keys' },

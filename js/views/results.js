@@ -3,6 +3,7 @@ import { findRecord } from '../lib/store.js';
 import { MODULE_1_MS, MODULE_2_MS, SOURCES } from '../lib/format.js';
 import { bySkill, estimate, markTasks, weakestOf } from '../lib/scoring.js';
 import { SKILL_NAMES, TASK_NAMES, tasksOf } from '../content/index.js';
+import { READING_SETS } from '../content/reading-types.js';
 import { gapReview, optionList } from './feedback.js';
 import { passageBody } from './document.js';
 
@@ -52,6 +53,7 @@ export function resultsView(id) {
   const gaps = marks.filter((m) => m.item.kind === 'gap');
   const missed = gaps.filter((m) => !m.correct).length;
   const timed = record.mode === 'timed';
+  const toReading = timed || READING_SETS.some((set) => set.tasks[0].id === record.taskIds[0]);
 
   const list = h('div', {});
   const showList = (only) => {
@@ -83,6 +85,6 @@ export function resultsView(id) {
     h('div', { class: 'review-head' }, h('h2', {}, 'Review'),
       h('label', {}, h('input', { type: 'checkbox', onchange: (e) => showList(e.target.checked) }), ' Mistakes only')),
     list,
-    h('p', { class: 'row' }, link('#/history', 'See your history', 'button quiet'), link(timed ? '#/test' : '#/practice', timed ? 'Back to timed tests' : 'Choose another set', 'button')));
+    h('p', { class: 'row' }, link('#/history', 'See your history', 'button quiet'), link(toReading ? '#/test' : '#/practice', timed ? 'Back to timed tests' : 'Choose another set', 'button')));
   return { title: 'Result', el };
 }

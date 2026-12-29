@@ -58,7 +58,7 @@ export function guideView(id) {
       guide.extra && [h('h2', {}, guide.extra.title), h('div', { class: 'scroll-x' }, h('table', {}, h('tbody', {},
         guide.extra.rows.map(([a, b]) => h('tr', {}, h('th', { scope: 'row' }, a), h('td', {}, b))))))],
       h('p', { class: 'row' },
-        guide.id === 'words' ? link('#/spelling', 'Open the spelling notebook', 'button') : reading ? link('#/practice', 'Practice', 'button') : link('#/mock', `Take a ${guide.section} section`, 'button'),
+        guide.id === 'words' ? link('#/spelling', 'Open the spelling notebook', 'button') : reading ? link(guide.group === 'Question types' ? `#/practice/type-${guide.id}` : guide.id === 'daily' ? '#/test' : '#/practice', 'Practice', 'button') : link('#/mock', `Take a ${guide.section} section`, 'button'),
         link(`#/guides/${next.id}`, `Next: ${next.title}`, 'button quiet'))),
   };
 }

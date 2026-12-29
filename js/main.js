@@ -5,7 +5,7 @@ import { homeView } from './views/home.js';
 import { timedView, timedIsRunning } from './views/timed.js';
 import { mockIsRunning, mockView } from './views/mock.js';
 import { reportView } from './views/report.js';
-import { practiceView, practiceRunView } from './views/practice.js';
+import { practiceRunView, practiceSetView, practiceView } from './views/practice.js';
 import { resultsView } from './views/results.js';
 import { listeningPracticeView, listeningView } from './views/listening-practice.js';
 import { sentencePracticeView, writingView } from './views/writing-practice.js';
@@ -27,6 +27,7 @@ const ROUTES = [
   [/^\/speaking\/([\w-]+)$/, repeatPracticeView],
   [/^\/practice$/, practiceView],
   [/^\/practice\/run$/, practiceRunView],
+  [/^\/practice\/([\w-]+)$/, practiceSetView],
   [/^\/results\/(\w+)$/, resultsView],
   [/^\/history$/, historyView],
   [/^\/guides$/, guidesView],

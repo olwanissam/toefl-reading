@@ -2,13 +2,16 @@ import test1 from './test1.js';
 import test2 from './test2.js';
 import test3 from './test3.js';
 import test4 from './test4.js';
+import test5 from './test5.js';
+import test6 from './test6.js';
 import { practiceAcademic, practiceDaily, practiceWords } from './practice.js';
 import { moreWords } from './practice-words.js';
 import { fungi, messinian, relays } from './long1.js';
 import { cold, prints } from './long2.js';
+import { READING_SETS } from './reading-types.js';
 import { buildGaps } from '../lib/gaps.js';
 
-export const FORMS = [test1, test2, test3, test4];
+export const FORMS = [test1, test2, test3, test4, test5, test6];
 
 export const PRACTICE = {
   words: [...practiceWords, ...moreWords],
@@ -39,6 +42,7 @@ export const SKILL_NAMES = {
 const allTasks = [
   ...FORMS.flatMap((f) => [...f.module1, ...f.upper, ...f.lower]),
   ...Object.values(PRACTICE).flat(),
+  ...READING_SETS.flatMap((s) => s.tasks),
 ];
 const byId = new Map(allTasks.map((t) => [t.id, t]));
 

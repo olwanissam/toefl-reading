@@ -98,7 +98,7 @@ const FINDINGS = {
   questions(results) {
     const groups = bySkill(recent(results, 5).flatMap((r) => r.marks));
     const low = weakest(groups, 4) ?? weakest(groups, 1);
-    return { why: `Your weakest type is ${SKILL_NAMES[low.key]}: ${low.correct} of ${low.total} correct.`, todo: 'Read its guide, then do one practice passage and find the sentence that proves each answer.', to: [`#/guides/${low.key}`, SKILL_NAMES[low.key]] };
+    return { why: `Your weakest type is ${SKILL_NAMES[low.key]}: ${low.correct} of ${low.total} correct.`, todo: 'Do the practice set for this type, and find the sentence that proves each answer.', to: [`#/practice/type-${low.key}`, 'Practice this type'] };
   },
   respond: heard('respond', { why: 'You often chose a reply that does not fit the line you heard.', todo: 'Go back to your last report and play each mistake again. Say what the speaker wants before you look at the replies.' }),
   conversation: heard('conversation', { why: 'You missed what the speakers mean or decide.', todo: 'Play your mistakes again without the transcript, and write down the problem and the final decision.' }),

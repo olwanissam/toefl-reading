@@ -18,7 +18,8 @@ test('texts have the length ETS describes (extended passages: 600 to 800)', () =
   for (const t of everyTask()) {
     if (t.task === 'words') between(count(t.text), 70, 100, t.id);
     if (t.task === 'daily') between(count(docText(t.doc)), 15, 150, t.id);
-    if (t.task === 'academic') between(count(t.paragraphs.join(' ')), 165, 230, t.id);
+    if (t.short) between(count(t.paragraphs.join(' ')), 55, 130, t.id);
+    else if (t.task === 'academic') between(count(t.paragraphs.join(' ')), 165, 230, t.id);
     if (t.task === 'long') between(count(t.paragraphs.join(' ')), 600, 800, t.id);
   }
 });

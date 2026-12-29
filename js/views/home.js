@@ -22,11 +22,11 @@ export function homeView() {
       focus && h('p', {}, h('b', {}, `Work on this next: ${focus.name}. `), focus.why, ' ', link('#/history', 'See your progress and next steps'))),
     h('div', { class: 'cards' },
       card('#/mock', 'Full mock test', 'Reading, Listening, Writing and Speaking in about 90 minutes, or one section at a time. The examiner marks what you write and say.', openMock() ? 'Continue your mock' : 'See the mock tests', 'button'),
-      card('#/test', 'Reading test', 'The full Reading section under test conditions. No pausing, and the module locks at zero.', 'See the timed tests'),
+      card('#/test', 'Reading', 'Timed Reading tests, and practice for each type of question and each kind of everyday text.', 'Practice reading'),
       card('#/listening', 'Listening', 'Timed Listening tests, short replies by type, and conversations, announcements and talks with an explanation after each answer.', 'Practice listening'),
       card('#/writing', 'Writing', 'Timed Writing tests, and practice for each type of sentence, email and discussion question.', 'Practice writing'),
       card('#/speaking', 'Speaking', 'Timed Speaking tests, sentences to repeat with feedback after each one, and interview questions by type.', 'Practice speaking'),
-      card('#/practice', 'Untimed Reading practice', 'Learn one text at a time, with an explanation after every answer.', 'Choose a set'),
+      card('#/practice', 'Untimed Reading texts', 'Word paragraphs and whole passages, one at a time, with an explanation after every answer.', 'Choose a set'),
       card('#/spelling', 'Spelling notebook', 'Complete the Words makes up 30 of the 50 Reading questions. Practice the words you miss.', 'Practice spelling'),
       card('#/guides', 'Guides and tips', 'All four sections: how to approach each task, common traps, worked examples and sample answers.', 'Read the guides')),
     h('p', { class: 'note' }, 'Your progress and recordings are stored only in this browser. Clearing its data deletes them. If you use the examiner, the texts and transcripts it marks are sent to Anthropic.'));
