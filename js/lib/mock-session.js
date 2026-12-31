@@ -91,5 +91,21 @@ export function closeSection(state, data) {
   return Boolean(next);
 }
 
+/** Sections of the test that are still to do, without the one that comes next. */
+export const otherSections = (state) => state.sections.slice(state.at + 1);
+
+/** Puts another section next. Only between sections: a section that has begun must be finished. */
+export function chooseSection(state, name) {
+  if (!otherSections(state).includes(name)) return;
+  state.sections = [...state.sections.slice(0, state.at), name, ...state.sections.slice(state.at).filter((s) => s !== name)];
+  state.section = newSection(name);
+}
+
+/** Ends the test with the sections that are finished. */
+export function stopHere(state) {
+  state.sections = state.sections.slice(0, state.at);
+  state.section = null;
+}
+
 export const listeningTaskIds = (s, mock) =>
   (partOf(s) === 'module1' ? mock.listening.router : mock.listening[s.route]).map((t) => t.id);

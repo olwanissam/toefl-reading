@@ -325,7 +325,7 @@ export function reportView(id) {
   drawTop();
   say();
   const el = h('div', { class: 'page' },
-    h('p', { class: 'task-name' }, `${mock.practice ? `${SECTION_NAMES[record.sections[0]]} practice` : record.sections.length === 4 ? 'Full mock' : `${SECTION_NAMES[record.sections[0]]} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
+    h('p', { class: 'task-name' }, `${mock.practice ? `${SECTION_NAMES[record.sections[0]]} practice` : record.sections.length === 4 ? 'Full mock' : `${record.sections.map((s) => SECTION_NAMES[s]).join(', ')} only`}, ${new Date(record.finishedAt).toLocaleString()}`),
     h('h1', {}, record.title), status, top, h('h2', {}, 'Answers and feedback'), [...sections.values()],
     h('p', { class: 'row' }, link('#/history', 'See your progress', 'button quiet'), link(homeOf(mock), { '#/mock': 'Back to the mock tests', '#/listening': 'Back to Listening', '#/writing': 'Back to Writing', '#/speaking': 'Back to Speaking' }[homeOf(mock)], 'button')));
   if (unheard(record).length || (reviewsDue(record).length && examinerKey())) process();

@@ -5,7 +5,7 @@ import { SOURCES, WARNINGS_MS } from '../lib/format.js';
 import { FORMS } from '../content/index.js';
 import { findMock, MOCKS } from '../content/mock/index.js';
 import { startTimed } from '../lib/session.js';
-import { advanceSection, beginPart, closeSection, endPart, partLeft, partOf, SECTION_NAMES, SECTIONS, startMock } from '../lib/mock-session.js';
+import { advanceSection, beginPart, chooseSection, closeSection, endPart, otherSections, partLeft, partOf, SECTION_NAMES, SECTIONS, startMock, stopHere } from '../lib/mock-session.js';
 import { closeMicrophone, deleteClips } from '../lib/speech.js';
 import { addMock, mocks } from '../lib/mock-store.js';
 import { timedIsRunning } from './timed.js';
@@ -51,7 +51,8 @@ function leaveSection(state, mock) {
 }
 
 function file(state) {
-  const { id, mockId, title, sections, done, startedAt } = state;
+  const { id, mockId, title, done, startedAt } = state;
+  const sections = SECTIONS.filter((s) => state.sections.includes(s));
   addMock({ id, mockId, title, sections, done, startedAt, finishedAt: Date.now(), reviews: {}, ...(findMock(mockId).practice && { practice: true }) });
   remove(KEY);
   closeMicrophone();
@@ -63,11 +64,17 @@ export function mockIsRunning() {
   const { state } = current();
   return ['running', 'break'].includes(state?.section?.status);
 }
+/** True when a test was opened but none of it has been taken, so nothing is lost by leaving it. */
+const untouched = ({ done, section }) => !Object.keys(done).length
+  && (section.name === 'reading' ? !findRecord(section.sessionId) : section.status === 'intro');
 /** The saved mock, if one is waiting to be continued. */
-export const openMock = () => load(KEY, null);
+export function openMock() {
+  const state = load(KEY, null);
+  return state && !(state.section && untouched(state)) ? state : null;
+}
 /** Shown on the pages for one section, while something is still open. */
 export const openMockCard = () => openMock() && h('div', { class: 'card resume' },
-  h('p', {}, h('b', {}, openMock().title), ' is still open. Finish or quit it before you start something new.'), link('#/mock', 'Continue', 'button'));
+  h('p', {}, h('b', {}, openMock().title), ' is still open. Continue it, or end it there and keep the sections you have finished.'), link('#/mock', 'Open it', 'button'));
 /** Starts one section of a test, or a practice set, in the exam screen. */
 export function startSection(mock, section) {
   if (!openMock()) save(KEY, startMock(mock, [section], Date.now()));
@@ -100,19 +107,23 @@ function introView() {
     save(KEY, startMock(mock, sections, Date.now()));
     refresh();
   };
+  const startReading = (mock) => {
+    save('timed', startTimed(FORMS.find((f) => f.id === mock.readingForm), Date.now()));
+    location.hash = '#/test';
+  };
   const taken = mocks();
   const el = h('div', { class: 'page' },
     h('h1', {}, 'Full mock test'),
-    h('p', { class: 'lead' }, 'All four sections in the order of the real test: 120 questions in about 90 minutes. The examiner then marks your Writing and Speaking.'),
+    h('p', { class: 'lead' }, 'All four sections in the order of the real test: 120 questions in about 90 minutes. The examiner then marks your Writing and Speaking. You can also take any section on its own.'),
     h('div', { class: 'cards' }, MOCKS.map((mock) => {
       const times = taken.filter((r) => r.mockId === mock.id && r.sections.length === 4).length;
       return h('div', { class: 'card' },
         h('h2', {}, mock.title),
         h('p', {}, times ? `Taken ${times === 1 ? 'once' : `${times} times`}.` : 'Not taken yet.', ` Its Reading section is ${FORMS.find((f) => f.id === mock.readingForm).title.toLowerCase()}.`),
         h('button', { type: 'button', class: 'button', onclick: () => start(mock, SECTIONS) }, `Start ${mock.title.toLowerCase()}`),
-        h('details', {}, h('summary', {}, 'Take one section only'),
-          h('div', { class: 'row' }, SECTIONS.slice(1).map((name) =>
-            h('button', { type: 'button', class: 'button quiet', onclick: () => start(mock, [name]) }, SECTION_NAMES[name])))));
+        h('p', {}, 'Or take one section only:'),
+        h('div', { class: 'row', role: 'group', 'aria-label': `One section of ${mock.title.toLowerCase()}` }, SECTIONS.map((name) =>
+          h('button', { type: 'button', class: 'button quiet', onclick: () => (name === 'reading' ? startReading(mock) : start(mock, [name])) }, SECTION_NAMES[name]))));
     })),
     h('h2', {}, 'Before you start'),
     soundCheck(), examinerCard(),
@@ -159,19 +170,33 @@ function directionsView(state, mock) {
     refresh();
   };
   const el = h('div', { class: 'page' });
+  const fresh = untouched(state);
+  const finished = state.sections.slice(0, state.at);
+  const others = otherSections(state);
+  const change = (action) => () => {
+    action();
+    save(KEY, state);
+    refresh();
+  };
   const quit = async () => {
-    if (!await ask(el, { title: 'Quit this test?', text: 'Everything from this test will be deleted, except a finished Reading section, which stays in your history.', yes: 'Quit and delete', danger: true })) return;
+    if (!fresh && !await ask(el, { title: 'Quit this test?', text: 'Everything from this test will be deleted, except a finished Reading section, which stays in your history.', yes: 'Quit and delete', danger: true })) return;
     deleteClips(state.id).catch(() => {});
     remove(KEY);
     if (homeOf(mock) === '#/mock') refresh();
     else location.hash = homeOf(mock);
   };
-  el.append(
+  el.append(...[
     h('p', { class: 'task-name' }, state.sections.length > 1 ? `${state.title}, section ${state.at + 1} of ${state.sections.length}` : state.title),
     h('h1', {}, SECTION_NAMES[name]),
     ...(mock.directions ?? DIRECTIONS[name]).map((t) => h('p', {}, t)),
-    h('p', { class: 'row' }, h('button', { type: 'button', class: 'button', onclick: go }, `Start ${SECTION_NAMES[name]}`), h('button', { type: 'button', class: 'text-button', onclick: quit }, 'Quit this test')),
-    h('p', { class: 'note' }, 'The clock starts when you press the button.'));
+    h('p', { class: 'row' }, h('button', { type: 'button', class: 'button', onclick: go }, `Start ${SECTION_NAMES[name]}`), h('button', { type: 'button', class: 'text-button', onclick: quit }, fresh ? 'Choose a different test' : 'Quit this test')),
+    h('p', { class: 'note' }, 'The clock starts when you press the button.'),
+    others.length > 0 && h('div', { class: 'card' }, h('h2', {}, 'Do another section first'),
+      h('p', {}, 'The real test goes in the order Reading, Listening, Writing, Speaking. Here you can take them in any order.'),
+      h('div', { class: 'row' }, others.map((s) => h('button', { type: 'button', class: 'button quiet', onclick: change(() => chooseSection(state, s)) }, SECTION_NAMES[s])))),
+    finished.length > 0 && h('div', { class: 'card' }, h('h2', {}, 'Stop here'),
+      h('p', {}, `You have finished ${finished.map((s) => SECTION_NAMES[s]).join(', ')}. You can end the test now and keep those results. You will not get a total score.`),
+      h('button', { type: 'button', class: 'button quiet', onclick: change(() => stopHere(state)) }, 'End the test and see results'))].filter(Boolean));
   return { title: SECTION_NAMES[name], el, focus: () => el.querySelector('.button').focus() };
 }
 

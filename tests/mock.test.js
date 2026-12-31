@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { FORMS } from '../js/content/index.js';
 import { MOCKS, recordings } from '../js/content/mock/index.js';
 import { displayOrder } from '../js/lib/options.js';
-import { advanceSection, beginPart, closeSection, endPart, SECTIONS, startMock } from '../js/lib/mock-session.js';
+import { advanceSection, beginPart, chooseSection, closeSection, endPart, otherSections, SECTIONS, startMock, stopHere } from '../js/lib/mock-session.js';
 import { bandOf, overall, scoreMock, sentenceCorrect } from '../js/lib/mock-scoring.js';
 import { scoreRepeat } from '../js/lib/repeat.js';
 import { measure } from '../js/lib/speech.js';
@@ -227,4 +227,20 @@ test('every section and every task has a complete guide', async () => {
     assert.ok(g.example || g.samples || g.group === 'Overview', g.id);
     if (g.example?.options) assert.ok(g.example.options.includes(g.example.answer), g.id);
   }
+});
+
+test('sections can be taken in any order, and a mock can end early', () => {
+  const state = startMock(mock, SECTIONS, 0);
+  chooseSection(state, 'writing');
+  assert.deepEqual([state.section.name, state.section.status], ['writing', 'intro']);
+  assert.deepEqual(otherSections(state), ['reading', 'listening', 'speaking']);
+  closeSection(state, { build: {} });
+  assert.equal(state.section.name, 'reading');
+  chooseSection(state, 'writing'); // finished, so it cannot come again
+  assert.equal(state.section.name, 'reading');
+  chooseSection(state, 'speaking');
+  closeSection(state, { skipped: true });
+  stopHere(state);
+  assert.deepEqual([state.sections, state.section], [['writing', 'speaking'], null]);
+  assert.deepEqual(SECTIONS, ['reading', 'listening', 'writing', 'speaking']);
 });
