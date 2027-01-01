@@ -4,7 +4,7 @@ import { h } from '../lib/dom.js';
 import { audioFor } from '../content/mock/index.js';
 import { beep, play, preload } from '../lib/audio.js';
 import { INTERVIEW_SECONDS, partOf } from '../lib/mock-session.js';
-import { openMicrophone, record, saveClip } from '../lib/speech.js';
+import { closeMicrophone, NO_SOUND, openMicrophone, readable, record, saveClip } from '../lib/speech.js';
 import { icon } from './icons.js';
 
 export function speakingSection({ session, state, mock, commit, finishPart, skipSection }) {
@@ -69,6 +69,14 @@ export function speakingSection({ session, state, mock, commit, finishPart, skip
     const blob = await active.result;
     clearInterval(ticker);
     active = null;
+    if (disposed) return;
+    // An empty recording is a fault of the equipment, so the question may be answered once more.
+    if (!session.retried?.[item.key] && !await readable(blob)) {
+      if (disposed) return;
+      closeMicrophone();
+      commit(() => { session.retried = { ...session.retried, [item.key]: true }; delete session.begun[item.key]; });
+      throw new Error(NO_SOUND);
+    }
     if (disposed) return;
     await saveClip(`${state.id}/${item.key}`, blob);
     commit(() => { session.clips[item.key] = { seconds: Math.round((Date.now() - started) / 1000) }; });

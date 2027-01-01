@@ -80,8 +80,7 @@ export function reportView(id) {
       say(`Turning your recordings into text: ${total - unheard(record).length + 1} of ${total}. This happens on your computer and can take a few minutes.`);
       try {
         const blob = await loadClip(`${id}/${key}`);
-        if (!blob) throw new Error('The recording is no longer in this browser.');
-        const result = await transcribe(blob, (share) => say(`Downloading the speech recognizer: ${Math.min(100, Math.round(share * 100))}%`));
+        const result = !blob ? { transcript: '', lost: true } : await transcribe(blob, (share) => say(`Downloading the speech recognizer: ${Math.min(100, Math.round(share * 100))}%`));
         problems.delete('speech');
         update((r) => Object.assign(r.done.speaking.clips[key], result), key);
       } catch (error) {
@@ -225,10 +224,12 @@ export function reportView(id) {
     return host;
   };
 
+  const lostNote = (key) => record.done.speaking.clips[key].lost && !record.done.speaking.clips[key].transcript
+    && h('p', { class: 'card problem' }, 'This recording has no sound in it, so it counts as 0. The microphone may have sent nothing, or the answer was ended at once. If you did answer, open “Write what I said” below.');
   function fixTranscript(key) {
     const box = h('textarea', { class: 'answer short', 'aria-label': 'What you said', value: record.done.speaking.clips[key].transcript, spellcheck: 'false' });
-    return h('details', {}, h('summary', {}, 'The software misheard me'),
-      h('p', { class: 'note' }, 'Listen to your answer, then write exactly what you said, including any mistakes.'), box,
+    return h('details', {}, h('summary', {}, record.done.speaking.clips[key].lost ? 'Write what I said' : 'The software misheard me'),
+      h('p', { class: 'note' }, record.done.speaking.clips[key].lost ? 'Write exactly what you said, including any mistakes.' : 'Listen to your answer, then write exactly what you said, including any mistakes.'), box,
       h('button', { type: 'button', class: 'button quiet', onclick: () => { update((r) => { r.done.speaking.clips[key].transcript = box.value.trim(); delete r.reviews[key]; }, key); process(); } }, 'Use this text'));
   }
 
@@ -289,8 +290,8 @@ export function reportView(id) {
           if (clip(key).transcript === undefined) return [h('p', {}, text), h('p', { class: 'note' }, 'Not marked yet.'), sound(key)];
           const { score, steps } = scoreRepeat(text, clip(key).transcript);
           return [h('p', {}, h('b', { class: 'mark' }, `${score} / 5`), ' ', text),
-            score < 5 && h('p', {}, 'You: ', repeatSteps(steps)),
-            sound(key), score < 5 && fixTranscript(key)];
+            lostNote(key) || (score < 5 && h('p', {}, 'You: ', repeatSteps(steps))),
+            !clip(key).lost && sound(key), score < 5 && fixTranscript(key)];
         }));
       }))],
       mock.speaking.interview && [h('h3', {}, 'Take an Interview'),
@@ -300,7 +301,7 @@ export function reportView(id) {
           if (!clip(key)) return [h('p', { class: 'note' }, 'No recording.'), reviewOf(key)];
           const { transcript, pace } = clip(key);
           if (transcript === undefined) return [sound(key), h('p', { class: 'note' }, 'Not turned into text yet.')];
-          return [sound(key), h('p', { class: 'text own' }, transcript || 'No speech was heard.'),
+          return [!clip(key).lost && sound(key), lostNote(key) || h('p', { class: 'text own' }, transcript || 'No speech was heard.'),
             transcript && pace && h('p', { class: 'task-name' }, `${countWords(transcript)} words, ${pacePerMinute(transcript, pace)} a minute. You spoke for ${Math.round(pace.speech)} of 45 seconds, with ${pace.pauses} ${pace.pauses === 1 ? 'pause' : 'pauses'} of a second or more.`),
             fixTranscript(key), reviewOf(key)];
         }));

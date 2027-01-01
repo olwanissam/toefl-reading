@@ -43,6 +43,18 @@ export async function samplesOf(blob) {
   }
 }
 
+/** The samples of a recording, or null if it holds no sound that the browser can read. A recording is
+ *  empty when the microphone sent nothing, or when it was stopped at once. */
+export async function readable(blob) {
+  try {
+    return await samplesOf(blob);
+  } catch (error) {
+    if (error.name === 'EncodingError') return null;
+    throw error;
+  }
+}
+export const NO_SOUND = 'The microphone sent no sound, so this answer was not recorded. Check that it is connected and not muted, then try again.';
+
 /** Finds speech by loudness, in steps of 50 ms. Times are in seconds. */
 export function measure(samples, rate = RATE) {
   const size = Math.round(rate * 0.05);
@@ -131,9 +143,10 @@ function whisper(message, transfer = [], onProgress) {
   });
 }
 
-/** { transcript, pace } for one recording. Silence is never sent to Whisper, which invents words for it. */
+/** { transcript, pace } for one recording, or { transcript: '', lost: true } if it cannot be read. Silence is never sent to Whisper, which invents words for it. */
 export async function transcribe(blob, onProgress) {
-  const samples = await samplesOf(blob);
+  const samples = await readable(blob);
+  if (!samples) return { transcript: '', lost: true };
   const pace = measure(samples);
   if (pace.speech < 0.3) return { transcript: '', pace };
   const text = await whisper({ samples }, [samples.buffer], onProgress);

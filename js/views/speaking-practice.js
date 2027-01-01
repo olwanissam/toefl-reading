@@ -6,7 +6,7 @@ import { load, remove, save } from '../lib/store.js';
 import { lastResult } from '../lib/mock-scoring.js';
 import { addMock, mocks } from '../lib/mock-store.js';
 import { scoreRepeat } from '../lib/repeat.js';
-import { closeMicrophone, loadClip, openMicrophone, record, saveClip, transcribe } from '../lib/speech.js';
+import { closeMicrophone, loadClip, NO_SOUND, openMicrophone, record, saveClip, transcribe } from '../lib/speech.js';
 import { INTERVIEW_SETS, OFFICIAL, REPEAT_SETS } from '../content/speaking/patterns.js';
 import { SPEAKING_TESTS } from '../content/speaking/tests.js';
 import { audioFor } from '../content/mock/index.js';
@@ -98,6 +98,7 @@ export function repeatPracticeView(id) {
       screen('sound', 'Turning your answer into text', progress);
       const heard = await transcribe(blob, (share) => { progress.textContent = `Downloading the speech recognizer: ${Math.min(100, Math.round(share * 100))}%`; });
       if (disposed) return;
+      if (heard.lost) { closeMicrophone(); throw new Error(NO_SOUND); }
       if (!state.clips[key()]) {
         await saveClip(`${state.id}/${key()}`, blob);
         state.clips[key()] = heard;
